@@ -78,6 +78,8 @@ canvas{display:block;touch-action:none}
 .hud{font-size:21px;gap:8px}.hud strong{font-size:21px}#box{border-width:4px}
 }
 @media(min-width:761px){#side{grid-template-rows:auto auto auto}#game{position:relative}#ctl{grid-area:side;align-self:end}}
+@media(min-width:761px) and (max-height:640px){#game{grid-template:"scr hud" auto "scr side" minmax(0,1fr)/minmax(0,1fr) minmax(270px,320px);padding:8px max(12px,1.5vw);max-width:none}
+.hud{flex-wrap:wrap}.hud strong{flex-basis:100%}#side{align-content:start;gap:10px}#task{font-size:17px;min-height:80px;padding:10px 14px}#fact{min-height:0}#opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#opts button{font-size:19px;line-height:1.05}}
 </style>
 </head>
 <body>
@@ -102,7 +104,8 @@ canvas{display:block;touch-action:none}
 
 <script>
 /* ---------- כלים ---------- */
-const $=i=>document.getElementById(i),W=400,H=480,R=Math.random,TAU=Math.PI*2;
+let W=400;/* רוחב הלוח: נקבע בתחילת כל שלב */
+const $=i=>document.getElementById(i),H=480,R=Math.random,TAU=Math.PI*2;
 const pick=a=>a[R()*a.length|0],shuf=a=>a.map(v=>[R(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const C={deep:'#1d0610',wine:'#4a1226',red:'#ef3e55',dred:'#a3122c',pink:'#f3a59d',dpink:'#c96f72',cream:'#ffe8d0',mint:'#4fe3c1',blue:'#5b8cf0',dblue:'#27408f',ink:'#2a0a18',gold:'#ffc857'};
@@ -162,12 +165,14 @@ const STG=[
 {n:'שומרי המחסום',i:'gate',d:'מיינו מולקולות ב-Blood-Brain Barrier',f:['מולקולות ליפידיות עוברות דרך הממברנה: חמצן, CO₂, סטרואידים.','גלוקוז וחומצות אמינו מסוימות עוברים במעבר אקטיבי, בעזרת טרנספורטר.','מולקולות גדולות ותרופות רבות נעצרות ב-**tight junctions**.','ב-**Circumventricular organs** המחסום חלש, וכל איבר עושה משהו אחר. זה הגל השני והשלישי.'],h:'ימינה ושמאלה מזיזים את המולקולה בין המסלולים, למטה מפיל אותה. אפשר גם לגעת במסלול.'},
 {n:'מיון שבץ',i:'er',d:'אבחנו לפני שה-Penumbra מתה',f:['**Thrombus** נוצר במקום. **Embolus** נסחף ממקום אחר.','**TIA** חולף תוך 24 שעות.','**Hemorrhage**: פקיעת כלי דם קטן, לרוב עם לחץ דם גבוה. **Aneurysm**: דופן עורק שהתנפחה. **AVM**: חיבור מולד לא תקין בין עורק לווריד.','לב הפגיעה (כהה) גדל אל תוך ה-**Penumbra** (צהוב). אבחון מהיר מציל אותה.','יש 3 לבבות. טעיתם? יורד לב, האבחנה השגויה נפסלת והמקרה נשאר. טעות שלישית פוסלת.'],h:'קראו את המקרה ובחרו אבחנה בלחיצה או במקשים 1 עד 4.'},
 {n:'נחש הוורידים',i:'snake',d:'אספו פסולת ונקזו אותה החוצה',f:['הדם מוציא מהמוח פחמן דו-חמצני, אמוניה ולקטט.','הסדר: **Superior sagittal sinus**, Confluence, **Transverse**, **Sigmoid**, **Internal jugular vein**.','הסינוסים נמצאים בין שתי שכבות ה-dura.','יש הרבה חיבורים בין ורידים, ולכן יציאה מצד אחד של המסך מחזירה אתכם מהצד השני.'],h:'חצים או החלקה. אספו 3 יחידות פסולת, ואז היכנסו לשער של הסינוס הבא. אל תיגעו באספקה (חמצן, גלוקוז).'},
-{n:'פלישת הקרישים',i:'clot',d:'קרב סיום על כל החומר',f:['שאלה אחת, ארבעה קרישים, תשובה אחת נכונה.','השאלות מגיעות קודם כול מהנושאים שבהם טעיתם בשלבים הקודמים.','יש 3 לבבות. טעיתם? יורד לב, הקריש השגוי נעלם והשאלה נשארת. טעות שלישית פוסלת.','תשע תשובות נכונות מנצחות.'],h:'ימינה ושמאלה לתזוזה, רווח לירי. במסך מגע: נגיעה מזיזה ויורה. היזהרו מהיריות שלהם.'}];
+{n:'פלישת הקרישים',i:'clot',d:'קרב סיום על כל החומר',f:['שאלה אחת, ארבעה קרישים, תשובה אחת נכונה.','השאלות מגיעות קודם כול מהנושאים שבהם טעיתם בשלבים הקודמים.','יש 3 לבבות. טעיתם? יורד לב, הקריש השגוי נעלם והשאלה נשארת. טעות שלישית פוסלת.','תשע תשובות נכונות מנצחות.'],h:'ימינה ושמאלה לתזוזה, רווח או חץ למעלה לירי. במסך מגע: נגיעה מזיזה ויורה. היזהרו מהיריות שלהם.'}];
 
 /* ---------- מנוע ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let cur=null,idx=0,lives=3,score=0,open=false,held={},scale=1,shake=0,errs=[],openAt=0;
 const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 function fit(){if($('game').hidden)return;const r=$('scr').getBoundingClientRect(),b=innerWidth>760?16:8,k=Math.max(.4,Math.min((r.width-b)/W,(r.height-b)/H)),d=Math.min(devicePixelRatio||1,2);cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=W*k*d;cv.height=H*k*d;scale=k*d}
+/* שלבים 3, 5, 6 מתרחבים לפי המסך. המפה והמוח נשארים ברוחב קבוע */
+function setW(){W=400;if(![2,4,5].includes(idx))return;const q=$('scr').getBoundingClientRect(),b=innerWidth>760?16:8;W=Math.max(400,Math.min(760,Math.floor(H*(q.width-b)/(q.height-b)/20)*20))||400}
 const roScr=new ResizeObserver(fit);roScr.observe($('scr'));
 const task=s=>$('task').innerHTML=rich(s);
 function say(s,k=''){$('fact').className=k;$('fact').innerHTML=rich(s)}
@@ -182,7 +187,7 @@ const rev=errs.length?`<h3>שווה לחזור על זה</h3><ul>${errs.map(e=>`
 const b=win?(idx<5?[['לשלב הבא',()=>brief(idx+1)]]:[['לתפריט',home]]):[['ניסיון נוסף',()=>brief(idx)]];if(!(win&&idx==5))b.push(['לתפריט',home]);
 dialog(`<h2>${win?(idx==5?'המוח ניצל':'השלב הושלם'):'הזרימה נעצרה'}</h2><p>${rich(st.n)}: ${score} נקודות${win?`, ${lives} מתוך 3 לבבות`:''}</p>${rev}`,b)}
 function home(){cur=null;$('game').hidden=true;$('home').hidden=false;drawStages()}
-function brief(i){idx=i;const s=STG[i];$('home').hidden=true;$('game').hidden=false;lives=3;score=0;errs=[];$('name').textContent=s.n;task(s.d);say('');$('opts').innerHTML='';$('pad').hidden=i==3;hud();cur=null;fit();
+function brief(i){idx=i;const s=STG[i];$('home').hidden=true;$('game').hidden=false;lives=3;score=0;errs=[];$('name').textContent=s.n;task(s.d);say('');$('opts').innerHTML='';$('pad').hidden=i==3;hud();cur=null;setW();fit();
 dialog(`<h2>${s.n}</h2><ul>${s.f.map(f=>`<li>${rich(f)}</li>`).join('')}</ul><p class="how">${rich(s.h)}</p>`,[['יוצאים לדרך',()=>{cur=MAKE[i]();}],['לתפריט',home]])}
 function notebook(){dialog(`<h2>מחברת הסיכום</h2><div class="notes">${NOTES.map(([t,p,l])=>`<section><h3>${rich(t)}</h3><ul>${l.map(x=>`<li>${rich(x)}</li>`).join('')}</ul><small>שקף ${p}</small></section>`).join('')}</div>`,[['סגירה',()=>cur&&pauseG()]],true)}
 function pauseG(){if(!cur||open)return;dialog(`<h2>הפסקה</h2><p class="how">${rich(STG[idx].h)}</p>`,[['ממשיכים'],['מחברת הסיכום',()=>{notebook()}],['יציאה לתפריט',home]])}
@@ -256,19 +261,19 @@ const rounds=[
 {l:[['ממברנה','דיפוזיה'],['טרנספורטר','מעבר אקטיבי'],['Tight junction','נשאר בדם']],q:'איך כל חומר מגיב ל-BBB? כוונו אותו למסלול הנכון.',i:[['חמצן',0],['CO₂',0],['סטרואיד',0],['אתנול',0],['גלוקוז',1],['גלוקוז',1],['חומצת אמינו',1],['חומצת אמינו',1],['חלבון גדול',2],['תרופה טעונה',2],['נוגדן',2]],w:['מולקולה ליפידית עוברת ישר דרך הממברנה: חמצן, CO₂, סטרואידים, אתנול.','גלוקוז וחומצות אמינו מסוימות נזקקים למעבר אקטיבי עם טרנספורטר.','מולקולות גדולות ותרופות טעונות לא חוצות את ה-tight junctions.'],t:'bbb'},
 {l:[['Pineal gland',''],['Area postrema',''],['Neurohypophysis','']],q:'גל שני: Circumventricular organs. מי אחראי על מה?',i:[['מלטונין',0],['שעון צירקדי',0],['מרכז ההקאה',1],['חומר רעיל בדם',1],['אוקסיטוצין',2],['וזופרסין',2]],w:['ה-Pineal gland מפריש מלטונין ומשפיע על המקצב הצירקדי.','ה-Area postrema הוא "מרכז ההקאה" ומגיב לחומרים רעילים בדם.','ה-Neurohypophysis משחרר אוקסיטוצין ווזופרסין.'],t:'cvo'},
 {l:[['Subfornical organ',''],['OVLT',''],['Median eminence','']],q:'גל שלישי: עוד שלושה איברים עם BBB חלש.',i:[['ויסות נוזלי הגוף',0],['חישה כימית',1],['נוירו-הורמונים',2],['ויסות ההיפופיזה',2]],w:['ה-Subfornical organ מווסת את נוזלי הגוף.','ה-OVLT (Vascular organ of the lamina terminalis) הוא אזור כמוסנסורי.','ה-Median eminence מווסת את ההיפופיזה הקדמית בעזרת נוירו-הורמונים.'],t:'cvo'}];
-let r=0,q=shuf(rounds[0].i),M=null,t=0,n=0,out=[];const X=[67,200,333],total=rounds.reduce((s,x)=>s+x.i.length,0);task(rounds[0].q);
+let r=0,q=shuf(rounds[0].i),M=null,t=0,n=0,out=[];const X=[W/6,W/2,W*5/6],hw=W/6-3,total=rounds.reduce((s,x)=>s+x.i.length,0);task(rounds[0].q);
 const spawn=()=>{if(!q.length){r++;if(r>=rounds.length)return finish(true);q=shuf(rounds[r].i);task(rounds[r].q)}const[s,a]=q.pop();M={s,a,l:R()*3|0,y:50}};
 return{get st(){return{M}},up(dt){t+=dt;for(const o of out){o.y+=(o.a==2&&r==0&&o.up?-170:150)*dt;o.life-=dt}out=out.filter(o=>o.life>0);if(!M){spawn();if(!cur)return}
 M.y+=(held.down?380:(r?48:52)+n*1.8)*dt;if(M.y>=318){const m=M;M=null;n++;const D=rounds[r];if(m.l==m.a){good(50,D.w[m.a]);out.push({...m,x:X[m.l],life:.9,up:m.a==2})}else bad(`${m.s}: ${D.w[m.a]}`,D.t)}},
-draw(c){const g=c.createLinearGradient(0,0,0,330);g.addColorStop(0,'#5a0f22');g.addColorStop(1,'#a3203a');c.fillStyle=g;c.fillRect(0,0,W,335);c.globalAlpha=.25;for(let i=0;i<7;i++){const x=((i*97+(still?0:t*22))%460)-30;spr(c,'hero',x,60+i*41%250,2.6)}c.globalAlpha=1;
+draw(c){const g=c.createLinearGradient(0,0,0,330);g.addColorStop(0,'#5a0f22');g.addColorStop(1,'#a3203a');c.fillStyle=g;c.fillRect(0,0,W,335);c.globalAlpha=.25;for(let i=0;i<7;i++){const x=((i*W/4.1+(still?0:t*22))%(W+60))-30;spr(c,'hero',x,60+i*41%250,2.6)}c.globalAlpha=1;
 c.fillStyle='#1b3f63';c.fillRect(0,335,W,145);c.fillStyle='#2b5b86';for(let i=0;i<90;i++)c.fillRect(i*71%W,385+i*37%95,4,4);
-if(M){c.fillStyle='#ffffff1c';c.fillRect(X[M.l]-62,26,124,309)}
-for(let i=0;i<3;i++){const x=X[i];for(const s of[-1,1]){c.fillStyle='#17806c';c.fillRect(x+(s<0?-64:6),335,58,34);c.fillStyle=C.mint;c.fillRect(x+(s<0?-64:6),335,58,26);c.fillStyle='#17806c';c.fillRect(x+(s<0?-44:26),343,16,9)}
+if(M){c.fillStyle='#ffffff1c';c.fillRect(X[M.l]-hw+2,26,hw*2-4,309)}
+for(let i=0;i<3;i++){const x=X[i];for(const s of[-1,1]){c.fillStyle='#17806c';c.fillRect(x+(s<0?-hw:6),335,hw-6,34);c.fillStyle=C.mint;c.fillRect(x+(s<0?-hw:6),335,hw-6,26);c.fillStyle='#17806c';c.fillRect(x+s*(hw/2+3)-8,343,16,9)}
 if(r==0){if(i==1){c.fillStyle=C.gold;c.fillRect(x-14,329,9,46);c.fillRect(x+5,329,9,46)}if(i==2){c.fillStyle=C.dblue;c.fillRect(x-7,331,14,42);c.fillStyle=C.blue;for(let k=0;k<4;k++)c.fillRect(x-7,334+k*10,14,4)}if(i==0){c.fillStyle=C.mint;c.fillRect(x-8,335,16,26)}}
 else{c.fillStyle='#1b3f63';c.fillRect(x-7,335,14,34)}
-c.fillStyle='#e9a35c';c.fillRect(x-60,375,120,8);c.fillRect(x-6,375,12,14);const L=rounds[Math.min(r,2)].l[i];wrapT(c,L[0],x,402,120,19,'#fff');if(L[1])txt(c,L[1],x,424,17,C.gold)}
+c.fillStyle='#e9a35c';c.fillRect(x-hw+4,375,hw*2-8,8);c.fillRect(x-6,375,12,14);const L=rounds[Math.min(r,2)].l[i];wrapT(c,L[0],x,402,120,19,'#fff');if(L[1])txt(c,L[1],x,424,17,C.gold)}
 const mol=(s,x,y)=>{c.font='700 20px Handjet,Rubik,monospace';const w=Math.max(46,c.measureText(s).width+18);x=Math.max(w/2+4,Math.min(W-w/2-4,x));c.fillStyle=C.ink;c.fillRect(x-w/2-3,y-17,w+6,34);c.fillStyle=C.cream;c.fillRect(x-w/2,y-14,w,28);c.fillStyle='#fff';c.fillRect(x-w/2,y-14,w,4);txt(c,s,x,y+1,20,C.ink)};
-out.forEach(o=>mol(o.s,o.x,o.y));if(M)mol(M.s,X[M.l],M.y);c.fillStyle='#1d0610b0';c.fillRect(0,0,W,24);txt(c,'זרם הדם',392,12,17,C.cream,'right');txt(c,n+' / '+total,8,12,17,C.cream,'left')},
+out.forEach(o=>mol(o.s,o.x,o.y));if(M)mol(M.s,X[M.l],M.y);c.fillStyle='#1d0610b0';c.fillRect(0,0,W,24);txt(c,'זרם הדם',W-8,12,17,C.cream,'right');txt(c,n+' / '+total,8,12,17,C.cream,'left')},
 key(d){if(!M)return;if(d=='left')M.l=Math.max(0,M.l-1);if(d=='right')M.l=Math.min(2,M.l+1);sfx.tick()},tap(x){if(!M)return;const l=Math.min(2,x/W*3|0);if(l==M.l)M.y=Math.max(M.y,270);M.l=l}}}
 
 /* ---------- מיון שבץ ---------- */
@@ -297,23 +302,23 @@ c.fillStyle='#54132a';c.fillRect(12,438,376,14);c.fillStyle=C.gold;c.fillRect(12
 key(){},tap(){}};next();return A}
 
 /* ---------- נחש הוורידים ---------- */
-function Snake(){const V=['Superior sagittal sinus','Confluence','Transverse sinus','Sigmoid sinus','Internal jugular vein'],VX=['Straight sinus','Basilar artery','Cavernous sinus','Inferior sagittal','Middle cerebral artery'],G=20,GW=20,GH=22;
+function Snake(){const V=['Superior sagittal sinus','Confluence','Transverse sinus','Sigmoid sinus','Internal jugular vein'],VX=['Straight sinus','Basilar artery','Cavernous sinus','Inferior sagittal','Middle cerebral artery'],G=20,GW=W/20,GH=22;
 const WS=[['CO₂','פחמן דו-חמצני'],['NH₃','אמוניה'],['Lac','לקטט']],SU=[['O₂','חמצן'],['Glc','גלוקוז']];let sec=0,got=0,b,d,q,acc=0,t=0,items=[],gates=null,moving=false,grow=0;
 const spawnPos=()=>{let p;do p=[1+(R()*(GW-2)|0),2+(R()*(GH-3)|0)];while(b.some(s=>Math.abs(s[0]-p[0])+Math.abs(s[1]-p[1])<3)||items.some(s=>Math.abs(s.p[0]-p[0])+Math.abs(s.p[1]-p[1])<2));return p};
 const reset=()=>{b=[[10,12],[9,12],[8,12],[7,12]];d=[1,0];q=[];moving=false;grow=0};
 const add=(w)=>items.push({w,k:pick(w?WS:SU),p:spawnPos()});
 function setup(){got=0;gates=null;items=[];reset();add(1);add(1);for(let i=0;i<1+Math.min(sec,2);i++)add(0);msg()}
 const msg=()=>task(gates?`השער נפתח. מ-${V[sec]} הדם ממשיך אל?`:`אתם ב-${V[sec]}. אספו פסולת: ${got} מתוך 3.`);
-setup();const A={get st(){return{b,d,items,gates,sec}},up(dt){t+=dt;if(!moving)return;acc+=dt;const st=1/(6+sec*.6);if(acc<st)return;acc-=st;if(q.length)d=q.shift();const h=[(b[0][0]+d[0]+GW)%GW,(b[0][1]+d[1]+GH)%GH];
+setup();const A={get st(){return{b,d,items,gates,sec,GW}},up(dt){t+=dt;if(!moving)return;acc+=dt;const st=1/(6+sec*.6);if(acc<st)return;acc-=st;if(q.length)d=q.shift();const h=[(b[0][0]+d[0]+GW)%GW,(b[0][1]+d[1]+GH)%GH];
 if(b.slice(0,-1).some(s=>s[0]==h[0]&&s[1]==h[1]))return bad('הנחש התנגש בעצמו. לפחות במוח עצמו חסימות ורידיות נדירות יותר מחסימות עורקיות.',null,reset);
 b.unshift(h);if(grow)grow--;else b.pop();
 if(gates){const g=gates.find(g=>h[0]>=g.x&&h[0]<g.x+7&&h[1]>=g.y&&h[1]<g.y+2);if(g){if(g.ok){sec++;good(80,`${V[sec-1]} מתנקז אל ${V[sec]}.`);if(sec==4)return finish(true);setup()}else{const s=sec;bad(`לא ${g.s}. אחרי ${V[s]} מגיע ${V[s+1]}.`,'vein',setup)}}return}
-const k=items.findIndex(i=>i.p[0]==h[0]&&i.p[1]==h[1]);if(k<0)return;const it=items.splice(k,1)[0];if(it.w){got++;grow+=2;good(20,`${it.k[1]}: פסולת שהדם מפנה מהמוח.`);if(got==3){items=[];const ok={s:V[sec+1],ok:1},no={s:VX[sec]};const y=b[0][1]>11?3:17;gates=shuf([ok,no]).map((g,i)=>({...g,x:i?12:1,y}))}else add(1);msg()}else{add(0);bad(`${it.k[1]} הוא אספקה שהדם מביא למוח, לא פסולת. מוציאים פחמן דו-חמצני, אמוניה ולקטט.`,'blood',reset)}},
-draw(c){c.fillStyle='#0f1c4a';c.fillRect(0,0,W,H);c.fillStyle='#142561';for(let y=0;y<GH;y++)for(let x=y%2;x<GW;x+=2)c.fillRect(x*G,30+y*G,G,G);c.fillStyle='#d9b38a';c.fillRect(0,0,W,30);c.fillRect(0,470,W,10);c.fillStyle='#a87d5c';c.fillRect(0,26,W,4);txt(c,V[sec],200,14,21,C.ink);
+const k=items.findIndex(i=>i.p[0]==h[0]&&i.p[1]==h[1]);if(k<0)return;const it=items.splice(k,1)[0];if(it.w){got++;grow+=2;good(20,`${it.k[1]}: פסולת שהדם מפנה מהמוח.`);if(got==3){items=[];const ok={s:V[sec+1],ok:1},no={s:VX[sec]};const y=b[0][1]>11?3:17;gates=shuf([ok,no]).map((g,i)=>({...g,x:i?GW-8:1,y}))}else add(1);msg()}else{add(0);bad(`${it.k[1]} הוא אספקה שהדם מביא למוח, לא פסולת. מוציאים פחמן דו-חמצני, אמוניה ולקטט.`,'blood',reset)}},
+draw(c){c.fillStyle='#0f1c4a';c.fillRect(0,0,W,H);c.fillStyle='#142561';for(let y=0;y<GH;y++)for(let x=y%2;x<GW;x+=2)c.fillRect(x*G,30+y*G,G,G);c.fillStyle='#d9b38a';c.fillRect(0,0,W,30);c.fillRect(0,470,W,10);c.fillStyle='#a87d5c';c.fillRect(0,26,W,4);txt(c,V[sec],W/2,14,21,C.ink);
 const T=30;for(const i of items){const x=i.p[0]*G+10,y=i.p[1]*G+T+10;c.fillStyle=C.ink;c.fillRect(x-17,y-12,34,24);c.fillStyle=C.cream;c.fillRect(x-15,y-10,30,20);txt(c,i.k[0],x,y+1,19,C.ink)}
 if(gates)for(const g of gates){const x=g.x*G,y=g.y*G+T;c.fillStyle=(t*4|0)%2?C.mint:'#2fae94';c.fillRect(x-3,y-3,7*G+6,46);c.fillStyle=C.dblue;c.fillRect(x,y,7*G,40);wrapT(c,g.s,x+70,y+(g.s.length>17?11:20),134,18,'#fff')}
 b.forEach((s,i)=>{const x=s[0]*G,y=s[1]*G+T;c.fillStyle=C.dblue;c.fillRect(x,y,G,G);c.fillStyle=i?C.blue:'#9dbcff';c.fillRect(x+2,y+2,16,16);if(!i){c.fillStyle='#fff';c.fillRect(x+4,y+5,5,6);c.fillRect(x+11,y+5,5,6);c.fillStyle=C.ink;c.fillRect(x+6+d[0],y+7+d[1],2,3);c.fillRect(x+13+d[0],y+7+d[1],2,3)}});
-if(!moving)txt(c,'לחצו על כיוון כדי לזוז',200,330,22,C.cream,'center',C.deep)},
+if(!moving)txt(c,'לחצו על כיוון כדי לזוז',W/2,50,22,C.cream,'center',C.deep)},
 key(k){const n=DIR[k],l=q.length?q[q.length-1]:d;if(!moving){if(n[0]==-d[0]&&n[1]==0)return;moving=true;acc=0}if(n[0]==-l[0]&&n[1]==-l[1]||n[0]==l[0]&&n[1]==l[1])return;if(q.length<2)q.push(n)},
 tap(x,y){const h=b[0],a=x-h[0]*G-10,e=y-h[1]*G-T-10;A.key(d[0]?(moving||Math.abs(e)>Math.abs(a)?(e>0?'down':'up'):'right'):(a>0?'right':'left'))}};return A}
 
@@ -365,13 +370,13 @@ const QS=[
 ['אילו תאים חודרים למוח כשה-BBB נפגע בשבץ? (העשרה)','תאי חיסון',['נוירונים','תאי שריר','תאי עור'],'נויטרופילים, מקרופאגים ותאי T חודרים דרך ה-BBB הפגוע.','stroke'],
 ['על שם מי קרוי המעגל העורקי בבסיס המוח?','Thomas Willis',['Broca','Wernicke','Galen'],'Thomas Willis (1621–1675), ממייסדי מדעי המוח הקליניים.','willis'],
 ['מהו שמו השני של Great cerebral vein?','Vein of Galen',['Vein of Labbé','Vein of Trolard','Vein of Rosenthal'],'Galen: Great cerebral vein. Labbé: Inferior anastomotic. Trolard: Superior anastomotic. Rosenthal: Basal vein.','vein']];
-function Boss(){const pool=QS.map(q=>[R()+Math.min(2,(S.miss[q[4]]||0)*.35),q]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),NEED=9;let hit=0,Q,F=[],y0,ph=0,t=0,x=200,tx=null,sh=[],es=[],cd=0,ec=2,boom=[];const stars=[...Array(50)].map(()=>[R()*W,R()*H,1+R()*3]);
-function next(){if(!pool.length)pool.push(...shuf(QS));Q=pool.shift();y0=80;sh=[];es=[];ec=2.2;F=shuf([Q[1],...Q[2]]).map((s,i)=>({s,ok:s==Q[1],bx:[84,244,160,316][i],by:i<2?0:92}));task(Q[0])}
+function Boss(){const pool=QS.map(q=>[R()+Math.min(2,(S.miss[q[4]]||0)*.35),q]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),NEED=9;let hit=0,Q,F=[],y0,ph=0,t=0,x=W/2,tx=null,sh=[],es=[],cd=0,ec=2,boom=[];const stars=[...Array(50)].map(()=>[R()*W,R()*H,1+R()*3]);
+function next(){if(!pool.length)pool.push(...shuf(QS));Q=pool.shift();y0=80;sh=[];es=[];ec=2.2;F=shuf([Q[1],...Q[2]]).map((s,i)=>({s,ok:s==Q[1],bx:[84,244,160,316][i]*W/400,by:i<2?0:92}));task(Q[0])}
 /* טעות בשלב הסיום: אותה שאלה נשארת, והתשובה נחשפת רק כשנגמרו הלבבות */
 const again=()=>{y0=80;sh=[];es=[];ec=2.2;tx=null},full=()=>`${Q[0]} **${Q[1]}**. ${Q[3]}`;
 const miss=(s,topic,rev)=>bad(lives>1?s+' השאלה נשארת, נסו שוב.':`${s} ${full()}`,topic,again,rev);
 const fx=f=>[f.bx+Math.sin(ph)*22,y0+f.by];next();
-const A={get st(){return{F,x,y0,fx,es}},up(dt){t+=dt;ph+=dt*(.8+hit*.05);y0+=(5.5+hit*.7)*dt;cd-=dt;ec-=dt;const mv=230*dt;if(held.left)x-=mv;if(held.right)x+=mv;if(tx!=null){const g=tx-x;x+=Math.sign(g)*Math.min(Math.abs(g),mv*1.5);if(Math.abs(g)<3){tx=null;A.act()}}x=Math.max(16,Math.min(384,x));if(held.act)A.act();
+const A={get st(){return{F,x,y0,fx,es,sh}},up(dt){t+=dt;ph+=dt*(.8+hit*.05);y0+=(5.5+hit*.7)*dt;cd-=dt;ec-=dt;const mv=230*W/400*dt;if(held.left)x-=mv;if(held.right)x+=mv;if(tx!=null){const g=tx-x;x+=Math.sign(g)*Math.min(Math.abs(g),mv*1.5);if(Math.abs(g)<3){tx=null;A.act()}}x=Math.max(16,Math.min(W-16,x));if(held.act||held.up)A.act();
 sh.forEach(s=>s.y-=430*dt);es.forEach(s=>s.y+=(120+hit*7)*dt);boom=boom.filter(b=>(b.l-=dt)>0);
 if(ec<0){const f=pick(F),p=fx(f);es.push({x:p[0],y:p[1]+20});ec=1.9-hit*.08}
 for(const s of sh)for(const f of F){const p=fx(f);if(Math.abs(s.x-p[0])<27&&Math.abs(s.y-p[1])<18){boom.push({x:p[0],y:p[1],l:.35});if(f.ok){hit++;good(100,Q[3]);if(hit>=NEED)return finish(true);return next()}F=F.filter(z=>z!=f);return miss(`${f.s}? לא נכון.`,Q[4],full())}}
@@ -380,8 +385,8 @@ if(y0+92>395)miss('הקרישים הגיעו לתחתית.',Q[4],full())},
 draw(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0a2e');g.addColorStop(1,'#6d1c36');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#ef3e5580';for(const s of stars)c.fillRect(s[0],(s[1]+(still?0:t*20*s[2]))%H,s[2]+1,s[2]+1);
 for(const f of F){const p=fx(f);spr(c,'clot',p[0],p[1],3);wrapT(c,f.s,p[0],p[1]+28,122,18,'#fff')}
 c.fillStyle=C.mint;sh.forEach(s=>c.fillRect(s.x-2,s.y-8,4,14));c.fillStyle='#d79af0';es.forEach(s=>c.fillRect(s.x-3,s.y-6,6,12));boom.forEach(b=>{c.fillStyle=C.gold;for(let i=0;i<10;i++){const r=(.35-b.l)*130;c.fillRect(b.x+Math.cos(i*.63)*r-3,b.y+Math.sin(i*.63)*r-3,6,6)}});
-spr(c,'ship',x,442,3);c.fillStyle='#1d0610c0';c.fillRect(0,0,W,24);for(let i=0;i<NEED;i++){c.fillStyle=i<hit?C.mint:'#6d1c36';c.fillRect(10+i*20,7,15,11)}txt(c,'תשובות נכונות',392,13,17,C.cream,'right')},
-key(){tx=null},tap(px){tx=px},act(){if(cd>0||sh.length>1)return;cd=.35;sh.push({x,y:420});sfx.shot()}};return A}
+spr(c,'ship',x,442,3);c.fillStyle='#1d0610c0';c.fillRect(0,0,W,24);for(let i=0;i<NEED;i++){c.fillStyle=i<hit?C.mint:'#6d1c36';c.fillRect(10+i*20,7,15,11)}txt(c,'תשובות נכונות',W-8,13,17,C.cream,'right')},
+key(d){tx=null;if(d=='up')A.act()},tap(px){tx=px},act(){if(cd>0||sh.length>1)return;cd=.35;sh.push({x,y:420});sfx.shot()}};return A}
 
 const MAKE=[()=>Maze(false),()=>Maze(true),Sorter,ER,Snake,Boss];
 
@@ -402,7 +407,7 @@ const hc=$('hero').getContext('2d');const TREE=[[[235,335],[225,262],[165,225],[
 function hero(t){const c=hc;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,320);c.save();c.translate(0,-30);c.drawImage(BL,0,0);c.lineJoin='miter';for(const[w,s]of[[9,C.dred],[5,C.red]]){c.lineWidth=w;c.strokeStyle=s;for(const l of TREE){c.beginPath();l.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}}
 TREE.forEach((l,j)=>{const n=l.length-1;for(let k=0;k<3;k++){const u=((still?.4:t*.22)+k/3+j*.13)%1*n,i=u|0,f=u-i;c.fillStyle='#ffc4bd';c.fillRect(l[i][0]+(l[i+1][0]-l[i][0])*f-3,l[i][1]+(l[i+1][1]-l[i][1])*f-3,6,6)}});c.restore();const b=still?0:Math.round(Math.sin(t*3)*3);spr(c,'hero',85,262+b,7);spr(c,'clot',345,60-b,5)}
 
-let last=0;function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;if(!$('home').hidden)hero(ms/1000);else{if(cur&&!open)cur.up(dt);ctx.setTransform(scale,0,0,scale,0,0);if(cur){shake-=dt;if(shake>0)ctx.translate((R()-.5)*8,(R()-.5)*8);cur.draw(ctx)}else if(!open||!$('dlg').hidden)drawMap(ctx,ms/1000)}requestAnimationFrame(loop)}
+let last=0;function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;if(!$('home').hidden)hero(ms/1000);else{if(cur&&!open)cur.up(dt);ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,W,H);if(cur){shake-=dt;if(shake>0)ctx.translate((R()-.5)*8,(R()-.5)*8);cur.draw(ctx)}else if(!open||!$('dlg').hidden){ctx.translate((W-400)/2,0);drawMap(ctx,ms/1000)}}requestAnimationFrame(loop)}
 drawStages();requestAnimationFrame(loop);
 </script>
 </body>
