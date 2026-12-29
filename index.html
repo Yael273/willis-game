@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מבצע ויליס</title>
+<meta name="claude:search" content="משחק ארקייד רטרו בעברית ללימוד אספקת הדם למוח. Hebrew retro arcade game about the brain's blood supply: six pixel-art stages (artery maze, circle of Willis detours, blood-brain barrier sorting, stroke emergency room, venous snake, clot invaders) plus a study notebook. Dark crimson arcade look; similar to Pac-Man, Snake and Space Invaders, used for exam review in neuroanatomy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#3d0c1e;--deep:#1d0610;--cream:#ffe8d0;--ink:#2a0a18;--red:#ef3e55;--pink:#f3a59d;--mint:#4fe3c1;--blue:#5b8cf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--cream);color-scheme:dark;font:16px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,button,.hud{font-family:Handjet,Rubik,monospace;font-weight:700;line-height:1.1}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(52px,9vw,92px);line-height:.95}
+h2{font-size:34px}h3{font-size:25px}
+bdi{unicode-bidi:isolate}
+button{font-size:22px;min-height:44px;padding:6px 18px;border:0;background:var(--mint);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #1f9d83;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1f9d83}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.alt{background:#6d1c36;color:var(--cream);box-shadow:0 4px 0 #2a0a18}
+canvas{display:block;touch-action:none}
+/* home */
+#home{max-width:1240px;margin:auto;padding:clamp(16px,3vw,36px) max(16px,4vw) 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px clamp(20px,4vw,56px);align-items:center}
+#hero{width:100%;height:auto}
+#home header{display:grid;gap:16px;justify-items:start}
+#home header p{font-size:18px;max-width:46ch}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#stages{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0}
+#stages button{width:100%;height:100%;text-align:start;padding:14px 16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 14px;align-content:start;background:var(--cream);box-shadow:0 5px 0 #c08a78}
+#stages canvas{grid-row:1/4;width:52px;height:52px}
+#stages b{font-size:27px}
+#stages span{font:400 15px/1.4 Rubik,Arial,sans-serif}
+#stages em{font-style:normal;font-size:20px;color:#a3122c}
+/* game */
+#game{height:100%;display:grid;grid-template:"hud hud" auto "scr side" minmax(0,1fr)/minmax(0,1fr) minmax(280px,360px);gap:12px 20px;padding:12px max(16px,3vw) 16px;max-width:1240px;margin:auto}
+.hud{grid-area:hud;display:flex;align-items:center;gap:8px 18px;font-size:25px}
+.hud strong{flex:1;font-size:29px}
+.hud button{padding:4px 14px}
+#hearts{color:var(--red);letter-spacing:3px;direction:ltr}
+#scr{grid-area:scr;display:grid;place-items:center;overflow:hidden}
+#box{position:relative;border:8px solid #7d2340;border-bottom-color:#54132a;border-inline-end-color:#661a33;background:var(--deep)}
+#box::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 3px,#0002 3px 4px)}
+#side{grid-area:side;display:grid;align-content:center;gap:14px}
+#task{background:var(--cream);color:var(--ink);padding:14px 18px;font-size:20px;font-weight:500;line-height:1.4;min-height:104px}
+#fact{min-height:76px;font-size:16px}
+#fact.good{color:var(--mint)}#fact.bad{color:#ffb3a8}
+#opts{display:grid;gap:12px}
+#opts button{font-size:21px;padding-inline:10px}
+#pad{display:none;direction:ltr;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+#pad button{padding:0;height:50px;font-size:26px;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}#pad .a{grid-column:3;grid-row:1;background:var(--red);box-shadow:0 4px 0 #8d1529;color:#fff}
+@media(pointer:coarse){#pad{display:grid}}
+/* dialog */
+#dlg{position:fixed;inset:0;background:#1d0610d9;display:grid;place-items:center;padding:16px;z-index:5}
+#card{background:var(--cream);color:var(--ink);width:min(640px,100%);max-height:100%;overflow:auto;padding:clamp(18px,4vw,32px);border:6px solid var(--red);display:grid;gap:14px}
+#card.wide{width:min(980px,100%)}
+#card ul{padding-inline-start:20px;display:grid;gap:7px}
+#card ul li::marker{color:var(--red)}
+#card h3{margin-top:10px;color:#a3122c}
+#card .how{background:#f6c9b4;padding:10px 14px}
+#card button:focus-visible{outline-color:var(--ink)}
+#card .row{position:sticky;bottom:calc(-1*clamp(18px,4vw,32px));background:var(--cream);padding:8px 0 10px}
+.notes{columns:2 320px;column-gap:32px}
+.notes section{break-inside:avoid;margin-bottom:14px}
+.notes small{font-size:14px;color:#7d2340}
+@media(max-width:760px){
+#home{grid-template-columns:minmax(0,1fr)}#hero{max-width:400px;margin:auto}
+#stages{grid-template-columns:minmax(0,1fr)}
+#game{grid-template:"hud" auto "side" auto "scr" minmax(0,1fr) "ctl" auto/minmax(0,1fr);gap:8px;padding:8px}
+#side{gap:4px;align-content:start}#task{font-size:16px;min-height:66px;padding:8px 12px}
+#fact{font-size:14px;line-height:1.35;min-height:38px}
+#ctl{grid-area:ctl}#opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#opts button{font-size:18px;line-height:1.05}
+.hud{font-size:21px;gap:8px}.hud strong{font-size:21px}#box{border-width:4px}
+}
+@media(min-width:761px){#side{grid-template-rows:auto auto auto}#game{position:relative}#ctl{grid-area:side;align-self:end}}
+</style>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>מבצע ויליס</h1>
+    <p>המוח שוקל 2% מהגוף, אבל דורש 15–20% מהדם. אתם כדורית דם אדומה, ובעוד עשר שניות בלי חמצן מישהו מאבד הכרה.</p>
+    <div class="row"><button id="play">התחל משחק</button><button id="book" class="alt">מחברת הסיכום</button><button id="snd1" class="alt">צליל: פועל</button></div>
+  </header>
+  <canvas id="hero" width="800" height="640" role="img" aria-label="ציור פיקסלים של מוח עם עורקים, כדורית דם אדומה וקריש דם"></canvas>
+  <ul id="stages"></ul>
+</main>
+<main id="game" hidden>
+  <div class="hud"><strong id="name"></strong><span id="score">0</span><span id="hearts" role="img"></span><button id="pause" class="alt">עצירה</button></div>
+  <div id="side"><div id="task" aria-live="polite"></div><div id="fact" aria-live="polite"></div></div>
+  <div id="scr"><div id="box"><canvas id="cv"></canvas></div></div>
+  <div id="ctl"><div id="opts"></div>
+    <div id="pad"><button class="u" data-d="up" aria-label="למעלה">▲</button><button class="a" data-d="act" aria-label="פעולה">●</button><button class="l" data-d="left" aria-label="שמאלה">◀</button><button class="d" data-d="down" aria-label="למטה">▼</button><button class="r" data-d="right" aria-label="ימינה">▶</button></div>
+  </div>
+</main>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div id="card"></div></div>
+
+<script>
+/* ---------- כלים ---------- */
+const $=i=>document.getElementById(i),W=400,H=480,R=Math.random,TAU=Math.PI*2;
+const pick=a=>a[R()*a.length|0],shuf=a=>a.map(v=>[R(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C={deep:'#1d0610',wine:'#4a1226',red:'#ef3e55',dred:'#a3122c',pink:'#f3a59d',dpink:'#c96f72',cream:'#ffe8d0',mint:'#4fe3c1',blue:'#5b8cf0',dblue:'#27408f',ink:'#2a0a18',gold:'#ffc857'};
+const rich=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/[A-Za-z](?:[A-Za-zé0-9₂₃' \/-]*[A-Za-zé0-9₂₃])?/g,'<bdi dir="ltr">$&</bdi>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const SAVE='willis1';let S={done:{},best:{},miss:{},mute:false};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(SAVE)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
+let ac;function beep(f,d=.08,type='square',to=f,v=.05,at=0){if(S.mute)return;try{ac=ac||new AudioContext();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok(){[523,659,784].forEach((f,i)=>beep(f,.09,'square',f,.05,i*.07))},bad(){beep(220,.35,'sawtooth',60)},tick(){beep(330,.03)},shot(){beep(900,.12,'square',200,.03)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.13,'square',f,.05,i*.11))}};
+
+/* ---------- ספרייטים ---------- */
+const PAL={r:C.red,d:C.dred,k:C.ink,w:'#fff',p:C.pink,m:C.mint,c:C.cream,b:C.blue,n:C.dblue,g:C.gold,v:'#6b2a86',l:'#a55bc4'};
+const SP={
+hero:['....rrrr....','..rrpprrrr..','.rrprrrrrrr.','.rrwwrrwwrr.','rrrwkrrwkrrd','rrrwkrrwkrrd','rrrrrrrrrrrd','.rrkrrrrkrd.','.rrrkkkkrrd.','..rrrrrrdd..','...dddddd...','..kk....kk..'],
+clot:['...vvv.vv...','.vvllvvvvvv.','vvllvvvvvvvv','vwwvvvvwwvvv','vwkwvvwkwvvv','vwwwvvwwwvvv','vvvvvvvvvvvv','.vvkkkkkkvv.','vvvkwkwkvvvv','.vvvkkkkvvv.','..vvv.vvvv..','...v...vv...'],
+ship:['.....mm.....','.....mm.....','....mmmm....','....mccm....','...mmccmm...','..mmmmmmmm..','.mmrmmmmrmm.','mmmrmmmmrmmm','mm..mmmm..mm','m....rr....m'],
+ring:['....rrrr....','...r....r...','..rr....rr..','.r..rrrr..r.','.r..r..r..r.','.r..r..r..r.','..rr....rr..','...rr..rr...','.....rr.....','.....rr.....','....r..r....','...rr..rr...'],
+gate:['nnnn.nn.nnnn','nbbn.nn.nbbn','nbbn.nn.nbbn','nnnn.nn.nnnn','.....mm.....','.....mm.....','...mmmmmm...','....mmmm....','.....mm.....','pppppppppppp','p.p.p.p.p.p.','p.p.p.p.p.p.'],
+er:['....rrrr....','....rwwr....','....rwwr....','....rwwr....','rrrrrwwrrrrr','rwwwwwwwwwwr','rwwwwwwwwwwr','rrrrrwwrrrrr','....rwwr....','....rwwr....','....rwwr....','....rrrr....'],
+snake:['.bbbbbbbb...','bbbbbbbbbb..','bb......bbb.','.........bb.','..bbbbbbbbb.','.bbbbbbbbb..','.bb.........','.bbb....bbb.','..bbbbbbbbbb','...bbbbbwkbb','.........bb.','..........r.']};
+function spr(c,n,x,y,s=2){const a=SP[n],w=a[0].length,ox=Math.round(x-w*s/2),oy=Math.round(y-a.length*s/2);a.forEach((r,j)=>{for(let i=0;i<w;i++)if(r[i]!='.'){c.fillStyle=PAL[r[i]];c.fillRect(ox+i*s,oy+j*s,s+.2,s+.2)}})}
+function txt(c,s,x,y,size=17,col=C.cream,al='center',bg){c.font=`700 ${size}px Handjet,Rubik,monospace`;c.direction=/[א-ת]/.test(s)?'rtl':'ltr';c.textAlign=al;c.textBaseline='middle';if(bg){const w=c.measureText(s).width+8,l=al=='center'?x-w/2:al=='left'?x-4:x-w+4;c.fillStyle=bg;c.fillRect(l,y-size*.55,w,size*1.1)}c.fillStyle=col;c.fillText(s,x,y)}
+function wrapT(c,s,x,y,max,size,col){c.font=`700 ${size}px Handjet,Rubik,monospace`;const L=[''];for(const w of s.split(' ')){const t=(L[L.length-1]+' '+w).trim();if(c.measureText(t).width>max&&L[L.length-1])L.push(w);else L[L.length-1]=t}L.forEach((l,i)=>txt(c,l,x,y+i*size,size,col))}
+/* מוח מפוקסל, מבט צד: החזית משמאל */
+const el=(x,y,a,b,p,q)=>((x-a)/p)**2+((y-b)/q)**2;
+function brainPart(x,y){if(el(x,y,200,165,155,108)<1&&!(y>228&&x<95))return 1;if(el(x,y,175,232,90,42)<1)return 1;if(el(x,y,300,272,58,38)<1)return 2;if(y>240&&y<345&&Math.abs(x-(232+(y-240)*.28))<18)return 3;return 0}
+const mkBrain=medial=>{const o=document.createElement('canvas');o.width=W;o.height=360;const c=o.getContext('2d'),s=4;for(let y=0;y<360;y+=s)for(let x=0;x<W;x+=s){const p=brainPart(x,y);if(!p)continue;const edge=!brainPart(x-s,y)||!brainPart(x+s,y)||!brainPart(x,y-s)||!brainPart(x,y+s);let f=C.pink;
+if(p==1){const n=Math.sin(x*.075+2.2*Math.sin(y*.045))+Math.sin(y*.085+1.8*Math.sin(x*.05));f=Math.abs(n)<.2?'#b95a63':n>1.1?'#fbc4b6':C.pink;if(el(x,y,200,120,150,100)>.8&&y>170)f=Math.abs(n)<.2?'#a34b58':C.dpink;
+if(!medial&&Math.abs(y-(212-(x-110)*.28))<4&&x>105&&x<270)f='#8c3448';
+if(medial){const e=el(x,y,205,190,82,52);if(e<1&&y<205)f=e>.55?C.cream:'#7d2340';if(el(x,y,215,200,32,20)<1)f='#e08d86'}}
+if(p==2)f=(y/s|0)%3==0?'#a34b58':'#dd8580';if(p==3)f='#e9b59a';if(edge)f='#6d1c36';c.fillStyle=f;c.fillRect(x,y,s,s)}return o};
+const BL=mkBrain(false),BM=mkBrain(true);
+
+/* ---------- תוכן ---------- */
+const NOTES=[
+['למה הדם קריטי',6,['המוח הוא 2% ממשקל הגוף ומקבל 15–20% מאספקת הדם, והוא זקוק לה ברציפות.','**10 שניות** של איסכמיה: איבוד הכרה.','**20 שניות**: הפסקת הפעילות החשמלית.','**מספר דקות**: נזק בלתי הפיך לנוירונים.']],
+['תפקידי הדם ומסלולו','7–8',['אספקה: חמצן, גלוקוז, חומצות אמינו, שומנים, ויטמינים.','הוצאה: פחמן דו-חמצני, אמוניה, לקטט, הורמונים.','המסלול: עורק, נים, וריד. נימי הדם צפופים יותר בחומר האפור מאשר בלבן.']],
+['מערכת קדמית: Internal carotid','10–16',['מזינה את רוב ה-telencephalon וה-diencephalon.','ארבעה ענפים: MCA, ACA, Posterior communicating, Anterior choroidal.','**ACA**: הצד המדיאלי. בהומונקולוס זה אזור הרגל.','**MCA**: הצד הלטרלי. פנים ויד, Broca, Wernicke, קורטקס השמיעה.']],
+['מערכת אחורית: Vertebral','12, 21–22',['מזינה את גזע המוח, הצרבלום, חלקים מה-diencephalon, חלקים מהאונות האוקסיפיטלית והטמפורלית, וחוט השדרה.','שני ה-Vertebral מתאחדים ל-**Basilar**.','מה-Vertebral: PICA ועורקי השדרה. מה-Basilar: AICA, SCA ו-PCA.','**PCA**: החלק התחתון והאחורי של ההמיספרות, כולל קורטקס הראייה.']],
+['צרבלום, גזע מוח וחוט שדרה','23–26',['צרבלום: SCA, AICA, PICA.','גזע המוח: PICA, Basilar, SCA.','חוט השדרה: Anterior ו-Posterior spinal arteries. הם מספיקים עד אזור הצוואר, ומשם מצטרפים radicular arteries.']],
+['Perforating arteries','17–19',['כלי דם צרים עם דופן דקה, ולכן מעורבים הרבה פעמים בשבץ.','Lenticulostriate arteries יוצאים מה-MCA למבנים עמוקים.','ב-Internal capsule עוברות השלוחות הסומטוסנסוריות מהתלמוס לקורטקס, ולכן פגיעה בכלי דם קטן שם שקולה לנזק קורטיקלי נרחב.']],
+['Wada test',20,['החולה ער. חומר הרדמה (בדרך כלל sodium amobarbital) מוזרק ל-Internal carotid, כל פעם להמיספרה אחרת.','בודקים תפקודי שפה וזיכרון.']],
+['Circle of Willis','28–29',['קרוי על שם Thomas Willis (1621–1675).','Anterior ו-Posterior communicating arteries סוגרים את המעגל.','מערכת בטיחות: כשעורק מזין נסתם, הפרש הלחצים מביא זרימה משלימה משאר העורקים.']],
+['שבץ איסכמי','33–37',['**Thrombus**: קריש שנוצר בתוך כלי הדם. **Embolus**: חומר שהגיע ממקור אחר ונסחף.','סיכוי טוב יותר לפיצוי כשהחסימה קרובה ל-Circle of Willis.','**Penumbra**: האזור סביב לב הפגיעה, שיכול להתאושש. לב הפגיעה ניתן לטיפול בטווח של שעות לכל היותר; ה-Penumbra אפילו בטווח של ימים.','נזק קצר טווח (דקות עד שעות): הרס פוטנציאל הממברנה, דפולריזציה, שחרור רעיל של נוירוטרנסמיטורים. נזק ארוך טווח (ימים): תהליכים דלקתיים.','יש קשר בין גודל כלי הדם שנפגע לגודל ה-infarct, אבל גם פגיעה בכלי דם קטן במקום קריטי יכולה לגרום לנזק נרחב.','הטיפול מתמקד בהחזרת זרימת הדם לאזור האיסכמי ובמניעת התהליכים ההרסניים שהאיסכמיה מפעילה.']],
+['שבץ במספרים',33,['גורם המוות השני בעולם, והשלישי למוות ונכות יחד (בקרב מחלות לא מידבקות).','בשנה: 12 מיליון מקרים חדשים ו-7 מיליון מקרי מוות. 94 מיליון אנשים חיים עם השפעות של שבץ.','אחד מכל ארבעה אנשים יעבור שבץ. 53% מהמקרים מתחת לגיל 70. 89% מהנטל במדינות בעלות הכנסה נמוכה ובינונית.','עשרה גורמי סיכון שניתן לשנות אחראים ליותר מ-80%: לחץ דם סיסטולי גבוה 57%, זיהום אוויר חיצוני 17%, עישון 14%, LDL גבוה 13%, זיהום אוויר ביתי 11%, תזונה עתירת נתרן 11%, גלוקוז גבוה בצום 10%, תפקוד כליות לקוי 9%, מעט פירות וירקות 6%, אלכוהול 5%.']],
+['שבץ ומערכת החיסון (העשרה)',57,['האיסכמיה פוגעת ב-BBB, ותאי חיסון חודרים למוח: נויטרופילים, מקרופאגים ותאי T. גם המיקרוגליה מופעלת.','בשלב החריף הדלקת פוגעת בנוירונים. בהמשך מקרופאגים ומיקרוגליה מסייעים בתיקון.']],
+['TIA',39,['בדרך כלל תסחיף שגורם לחסימה חלקית וזמנית ומתפרק מעצמו.','הנזק הפיך וחולף תוך דקות עד 24 שעות.']],
+['דימום ומבנה לא תקין','41–44',['**Intracerebral hemorrhage**: פקיעה של perforating artery. סיכון גבוה בלחץ דם גבוה.','**Aneurysm**: התנפחות של דופן העורק ליד פיצול, לרוב בחלק הקדמי של Circle of Willis. מזיקה בלחץ על מבנים סמוכים או בקרע (subarachnoid hemorrhage). לעתים ניתנת לתיקון בניתוח.','**AVM**: חיבורים לא תקינים בין עורקים לוורידים. פגם מולד שעלול לגדול. מזיק ב"גנבת דם" או בקרע. טיפול: הוצאה או צריבה.']],
+['BBB: המנגנון','52–56',['ברוב הגוף יש מרווחים בין תאי האנדותל. במוח ובחוט השדרה יש tight junctions והתנגדות חשמלית גבוהה.','מעט מנגנוני טרנספורט, חוסר ב-pinocytotic vesicles, ואסטרוציטים שמקיפים את הנימים.','חלבונים שבונים את ה-tight junction באיור: Occludin, Claudin ו-JAM, עם ZO-1 ו-ZO-2 בצד הפנימי.','עוברים: חמצן, CO₂, סטרואידים ומולקולות ליפידיות. במעבר אקטיבי: גלוקוז וחומצות אמינו מסוימות. לא עוברות בקלות: מולקולות גדולות ותרופות רבות.']],
+['Circumventricular organs',59,['אזורים ליד קו האמצע והחדרים עם BBB חלש, שדרכם המוח מנטר את הרכב הדם. מבודדים משאר המוח על ידי tanycytes.','Pineal gland: מלטונין. Neurohypophysis: אוקסיטוצין ווזופרסין. Area postrema: מרכז ההקאה.','Subfornical organ: ויסות נוזלי הגוף. OVLT: אזור כמוסנסורי. Median eminence: ויסות ההיפופיזה הקדמית.']],
+['פגיעה ב-BBB ומחסומים נוספים','60–61',['פוגעים ב-BBB: לחץ דם גבוה, ריכוז חריג של חומר בדם, קרינה, זיהום, טראומה, איסכמיה, דלקת, לחץ, גידולים.','שלושה מחסומים: BBB של כלי הדם, arachnoid barrier layer, ו-blood-CSF barrier.']],
+['ניקוז ורידי','65–67',['ורידים שטחיים ועמוקים, עם הרבה חיבורים ביניהם (anastomoses).','הסינוסים נוצרים במרווח בין השכבה ה-periosteal לשכבה ה-meningeal של ה-dura.','ורידים וסינוסים נוספים באיור: Great cerebral vein (Galen), Internal cerebral vein, Basal vein (Rosenthal), Superior anastomotic vein (Trolard), Inferior anastomotic vein (Labbé), Straight sinus, Cavernous sinus.','המסלול במשחק: Superior sagittal sinus, Confluence, Transverse, Sigmoid, Internal jugular vein.','נזקים לוורידים שכיחים הרבה פחות מנזקים לעורקים.']]];
+
+const STG=[
+{n:'מבוך העורקים',i:'hero',d:'נווטו מאבי העורקים אל האזור שנחנק',f:['קדימה: **Internal carotid** מתפצל ל-ACA ול-MCA.','מאחור: שני **Vertebral** מתאחדים ל-**Basilar**, ובסופו PCA.','ACA מזין את הצד המדיאלי (רגל). MCA את הצד הלטרלי (פנים, יד, שפה). PCA את הראייה.','צרבלום: SCA, AICA, PICA.','השעון אמיתי: 10 שניות לאיבוד הכרה, 20 שניות להפסקת הפעילות החשמלית.'],h:'חצים או החלקה על המסך. עצרתם בצומת? בחרו כיוון. היזהרו מהקרישים הסגולים.'},
+{n:'מעגל ויליס',i:'ring',d:'עורק נסתם. מצאו מעקף, אם יש',f:['**Anterior communicating** מחבר בין שני ה-ACA.','**Posterior communicating** מחבר בין ה-Internal carotid ל-PCA.','כשעורק שמזין את המעגל נסתם, הפרש הלחצים מזרים דם מהעורקים האחרים.','חסימה **אחרי** המעגל, למשל בתוך ה-MCA, לא נהנית מהמעקף.'],h:'נווטו כמו בשלב הקודם. אם אין שום מעקף לחצו רווח או על הכפתור "אין מעקף".'},
+{n:'שומרי המחסום',i:'gate',d:'מיינו מולקולות ב-Blood-Brain Barrier',f:['מולקולות ליפידיות עוברות דרך הממברנה: חמצן, CO₂, סטרואידים.','גלוקוז וחומצות אמינו מסוימות עוברים במעבר אקטיבי, בעזרת טרנספורטר.','מולקולות גדולות ותרופות רבות נעצרות ב-**tight junctions**.','ב-**Circumventricular organs** המחסום חלש, וכל איבר עושה משהו אחר. זה הגל השני והשלישי.'],h:'ימינה ושמאלה מזיזים את המולקולה בין המסלולים, למטה מפיל אותה. אפשר גם לגעת במסלול.'},
+{n:'מיון שבץ',i:'er',d:'אבחנו לפני שה-Penumbra מתה',f:['**Thrombus** נוצר במקום. **Embolus** נסחף ממקום אחר.','**TIA** חולף תוך 24 שעות.','**Hemorrhage**: פקיעת כלי דם קטן, לרוב עם לחץ דם גבוה. **Aneurysm**: דופן עורק שהתנפחה. **AVM**: חיבור מולד לא תקין בין עורק לווריד.','לב הפגיעה (כהה) גדל אל תוך ה-**Penumbra** (צהוב). אבחון מהיר מציל אותה.'],h:'קראו את המקרה ובחרו אבחנה בלחיצה או במקשים 1 עד 4.'},
+{n:'נחש הוורידים',i:'snake',d:'אספו פסולת ונקזו אותה החוצה',f:['הדם מוציא מהמוח פחמן דו-חמצני, אמוניה ולקטט.','הסדר: **Superior sagittal sinus**, Confluence, **Transverse**, **Sigmoid**, **Internal jugular vein**.','הסינוסים נמצאים בין שתי שכבות ה-dura.','יש הרבה חיבורים בין ורידים, ולכן יציאה מצד אחד של המסך מחזירה אתכם מהצד השני.'],h:'חצים או החלקה. אספו 3 יחידות פסולת, ואז היכנסו לשער של הסינוס הבא. אל תיגעו באספקה (חמצן, גלוקוז).'},
+{n:'פלישת הקרישים',i:'clot',d:'קרב סיום על כל החומר',f:['שאלה אחת, ארבעה קרישים, תשובה אחת נכונה.','השאלות מגיעות קודם כול מהנושאים שבהם טעיתם בשלבים הקודמים.','יש 3 לבבות. טעיתם? יורד לב, הקריש השגוי נעלם והשאלה נשארת. טעות שלישית פוסלת.','תשע תשובות נכונות מנצחות.'],h:'ימינה ושמאלה לתזוזה, רווח לירי. במסך מגע: נגיעה מזיזה ויורה. היזהרו מהיריות שלהם.'}];
+
+/* ---------- מנוע ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let cur=null,idx=0,lives=3,score=0,open=false,held={},scale=1,shake=0,errs=[],openAt=0;
+const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function fit(){if($('game').hidden)return;const r=$('scr').getBoundingClientRect(),b=innerWidth>760?16:8,k=Math.max(.4,Math.min((r.width-b)/W,(r.height-b)/H)),d=Math.min(devicePixelRatio||1,2);cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=W*k*d;cv.height=H*k*d;scale=k*d}
+const roScr=new ResizeObserver(fit);roScr.observe($('scr'));
+const task=s=>$('task').innerHTML=rich(s);
+function say(s,k=''){$('fact').className=k;$('fact').innerHTML=rich(s)}
+function hud(){$('score').textContent=score;$('hearts').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);$('hearts').setAttribute('aria-label','נותרו '+lives+' לבבות')}
+function dialog(html,btns,wide){open=true;held={};openAt=performance.now();$('card').className=wide?'wide':'';$('card').innerHTML=html+'<div class="row"></div>';const row=$('card').lastChild;btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(i)b.className='alt';b.onclick=()=>{if(performance.now()-openAt<350)return;$('dlg').hidden=true;open=false;f&&f()};row.append(b)});$('dlg').hidden=false;$('card').scrollTop=0;setTimeout(()=>open&&row.firstChild&&row.firstChild.focus({preventScroll:true}),360)}
+const good=(p,s)=>{score+=p;sfx.ok();hud();if(s)say(s,'good')};
+/* טעות: לב, הסבר, ורישום הנושא לשאלות הסיום */
+function bad(s,topic,then,rev=s){lives--;sfx.bad();if(!still)shake=.3;hud();if(topic)S.miss[topic]=(S.miss[topic]||0)+1;if(rev&&!errs.includes(rev))errs.push(rev);save();
+dialog(`<h2>${lives?'נפגעת':'נגמרו הלבבות'}</h2><p>${rich(s)}</p>`,[[lives?'הבנתי, ממשיכים':'לסיכום',()=>lives?then&&then():finish(false)]])}
+function finish(win){const st=STG[idx];cur=null;if(win){sfx.win();score+=lives*100;S.done[idx]=Math.max(S.done[idx]||0,lives);S.best[idx]=Math.max(S.best[idx]||0,score);save()}hud();
+const rev=errs.length?`<h3>שווה לחזור על זה</h3><ul>${errs.map(e=>`<li>${rich(e)}</li>`).join('')}</ul>`:'<p>בלי אף טעות. החומר יושב.</p>';
+const b=win?(idx<5?[['לשלב הבא',()=>brief(idx+1)]]:[['לתפריט',home]]):[['ניסיון נוסף',()=>brief(idx)]];if(!(win&&idx==5))b.push(['לתפריט',home]);
+dialog(`<h2>${win?(idx==5?'המוח ניצל':'השלב הושלם'):'הזרימה נעצרה'}</h2><p>${rich(st.n)}: ${score} נקודות${win?`, ${lives} מתוך 3 לבבות`:''}</p>${rev}`,b)}
+function home(){cur=null;$('game').hidden=true;$('home').hidden=false;drawStages()}
+function brief(i){idx=i;const s=STG[i];$('home').hidden=true;$('game').hidden=false;lives=3;score=0;errs=[];$('name').textContent=s.n;task(s.d);say('');$('opts').innerHTML='';$('pad').hidden=i==3;hud();cur=null;fit();
+dialog(`<h2>${s.n}</h2><ul>${s.f.map(f=>`<li>${rich(f)}</li>`).join('')}</ul><p class="how">${rich(s.h)}</p>`,[['יוצאים לדרך',()=>{cur=MAKE[i]();}],['לתפריט',home]])}
+function notebook(){dialog(`<h2>מחברת הסיכום</h2><div class="notes">${NOTES.map(([t,p,l])=>`<section><h3>${rich(t)}</h3><ul>${l.map(x=>`<li>${rich(x)}</li>`).join('')}</ul><small>שקף ${p}</small></section>`).join('')}</div>`,[['סגירה',()=>cur&&pauseG()]],true)}
+function pauseG(){if(!cur||open)return;dialog(`<h2>הפסקה</h2><p class="how">${rich(STG[idx].h)}</p>`,[['ממשיכים'],['מחברת הסיכום',()=>{notebook()}],['יציאה לתפריט',home]])}
+function opts(list,f){const o=$('opts');o.innerHTML='';list.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=rich(t);b.onclick=()=>{if(!open&&cur)f(i)};o.append(b)})}
+
+/* ---------- מפת העורקים (שלבים 1–2) ---------- */
+const N={AO:[200,455],c1:[55,455],BL:[55,345],e1:[22,345],FAC:[22,305],i1:[55,215],i2:[110,215],IL:[110,175],c2:[345,455],BR:[345,345],e2:[378,345],FA2:[378,305],j1:[345,215],j2:[290,215],IR:[290,175],
+SU:[200,430],v1:[155,430],VL:[155,395],PIC:[108,395],ASA:[200,395],v2:[155,352],VJ:[200,352],w1:[245,430],VR:[245,395],w2:[245,352],
+A1:[200,322],AIC:[265,322],A2:[200,297],PON:[140,297],A3:[200,272],SCA:[265,272],BT:[200,247],PL:[150,247],OCC:[92,247],PR:[250,247],ITL:[308,247],q1:[150,175],q2:[250,175],
+a1:[110,120],AL:[175,120],LEG:[175,55],AR:[225,120],MFR:[225,55],a2:[290,120],M1:[55,175],WER:[20,175],M2:[55,118],BRO:[20,118],MOT:[55,66],LS:[322,175],LSA:[322,125],M3:[368,175],SOM:[368,85]};
+const E=`AO c1 CC,c1 BL CC,BL e1 EC,e1 FAC EC,BL i1 IC,i1 i2 IC,i2 IL IC,AO c2 CC,c2 BR CC,BR e2 EC,e2 FA2 EC,BR j1 IC,j1 j2 IC,j2 IR IC,AO SU SB,SU v1 SB,v1 VL VA,VL PIC PI,VL ASA AS,VL v2 VA,v2 VJ VA,SU w1 SB,w1 VR VA,VR ASA AS,VR w2 VA,w2 VJ VA,VJ A1 BA,A1 AIC AI,A1 A2 BA,A2 PON PO,A2 A3 BA,A3 SCA SC,A3 BT BA,BT PL PC,BT PR PC,PL OCC PC,PR ITL PC,PL q1 PM,q1 IL PM,PR q2 PM,q2 IR PM,IL a1 AC,a1 AL AC,AL LEG AC,AL AR AM,AR MFR AC,AR a2 AC,a2 IR AC,IL M1 MC,M1 WER MC,M1 M2 MC,M2 BRO MC,M2 MOT MC,IR LS MC,LS LSA LE,LS M3 MC,M3 SOM MC`.split(',').map(s=>s.split(' '));
+const VN={CC:'Common carotid',EC:'External carotid',IC:'Internal carotid (ICA)',SB:'Subclavian',VA:'Vertebral',PI:'PICA',AS:'Anterior spinal',BA:'Basilar',AI:'AICA',PO:'Pontine arteries',SC:'SCA',PC:'Posterior cerebral (PCA)',PM:'Posterior communicating',AC:'Anterior cerebral (ACA)',AM:'Anterior communicating',MC:'Middle cerebral (MCA)',LE:'Lenticulostriate'};
+const ADJ={};E.forEach(([a,b,v])=>{(ADJ[a]=ADJ[a]||[]).push([b,v]);(ADJ[b]=ADJ[b]||[]).push([a,v])});
+const TG={LEG:['אזור הרגל, בצד המדיאלי','ACA'],MFR:['האונה הפרונטלית המדיאלית','ACA'],MOT:['אזור הפנים והיד בקורטקס המוטורי','MCA'],BRO:['Broca\'s area, הפקת דיבור','MCA'],WER:['Wernicke\'s area, הבנת שפה','MCA'],SOM:['תחושת הפנים והיד','MCA'],LSA:['Internal capsule ומבנים עמוקים','Lenticulostriate, ענף של MCA'],OCC:['קורטקס הראייה, באונה האוקסיפיטלית','PCA'],ITL:['החלק התחתון של האונה הטמפורלית','PCA'],SCA:['החלק העליון של הצרבלום','SCA, מה-Basilar'],AIC:['הצרבלום, חלק תחתון קדמי','AICA, מה-Basilar'],PIC:['הצרבלום, חלק תחתון אחורי','PICA, מה-Vertebral'],PON:['ה-Pons בגזע המוח','ענפים של Basilar'],ASA:['חוט השדרה','Anterior spinal, מה-Vertebral'],FAC:['הפנים והקרקפת, מחוץ למוח','External carotid'],FA2:['הפנים והקרקפת, מחוץ למוח','External carotid']};
+const LAB=[['CCA',74,400],['ECA',20,360],['ICA',55,285],['ICA',345,285],['CCA',326,400],['ECA',380,360],['VA',155,373],['VA',245,373],['BA',200,337],['PCoA',150,205],['PCoA',250,205],['ACoA',200,120],['ACA',142,120],['ACA',258,120],['MCA',82,175],['MCA',345,175],['PCA',122,247],['PCA',279,247],['SCA',234,272],['AICA',234,322],['PICA',130,395]];
+const MAPBG=(()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),s=5;for(let y=0;y<H;y+=s)for(let x=0;x<W;x+=s){let f=0;const n=Math.sin(x*.08+2*Math.sin(y*.05))+Math.sin(y*.09+2*Math.sin(x*.05));
+if(el(x,y,200,155,198,125)<1&&Math.abs(x-200)>3)f=Math.abs(n)<.22?'#5d1a31':'#74263e';else if((el(x,y,130,318,62,52)<1||el(x,y,270,318,62,52)<1))f=(y/s|0)%3?'#61203a':'#4d162c';if(Math.abs(x-200)<34&&y>255&&y<440)f='#7f3345';if(f){c.fillStyle=f;c.fillRect(x,y,s,s)}}return o})();
+const same=(b,a,c)=>b&&((b[0]==a&&b[1]==c)||(b[0]==c&&b[1]==a));
+function drawMap(c,t,o={}){c.drawImage(MAPBG,0,0);c.lineCap='square';for(const[w,col]of[[13,C.dred],[8,C.red]]){c.lineWidth=w;c.strokeStyle=col;c.beginPath();for(const[a,b]of E){c.moveTo(...N[a]);c.lineTo(...N[b])}c.stroke()}
+c.fillStyle='#ff9a9a';for(const[a,b]of E){const p=N[a],q=N[b],L=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let d=(still?0:t*30)%22;d<L;d+=22)c.fillRect(p[0]+(q[0]-p[0])*d/L-1.5,p[1]+(q[1]-p[1])*d/L-1.5,3,3)}
+for(const k in TG){const[x,y]=N[k],on=o.goal==k&&(t*4|0)%2;c.fillStyle=C.ink;c.fillRect(x-9,y-9,18,18);c.fillStyle=on?C.mint:k.startsWith('FA')?C.dpink:C.cream;c.fillRect(x-6,y-6,12,12);if(o.goal==k){c.strokeStyle=C.mint;c.lineWidth=2;const r=14+(t*18%12);c.strokeRect(x-r,y-r,r*2,r*2)}}
+for(const[s,x,y]of LAB)txt(c,s,x,y,14,'#fff','center','#1d0610d0');
+c.fillStyle=C.dred;c.fillRect(178,444,44,24);txt(c,'Aorta',200,456,16,'#fff')}
+
+function Maze(willis){
+const Ms=willis?[
+{b:['i1','i2'],g:'BRO',q:'ה-Internal carotid השמאלי חסום. הביאו חמצן ל-Broca\'s area.',x:'הדם הגיע ל-MCA השמאלי דרך ה-communicating arteries. בזה בדיוק המעגל טוב.'},
+{b:['A3','BT'],g:'OCC',q:'ראש ה-Basilar חסום. הצילו את קורטקס הראייה.',x:'Internal carotid, משם Posterior communicating, ומשם PCA.'},
+{b:['IL','M1'],g:'BRO',no:1,q:'ה-MCA עצמו חסום. הביאו חמצן ל-Broca\'s area, אם אפשר.',x:'נכון. החסימה נמצאת אחרי המעגל, ולכן אין מעקף. צריך לפתוח את העורק.'},
+{b:['j1','j2'],g:'SOM',q:'ה-Internal carotid הימני חסום. הביאו חמצן לאזור תחושת הפנים והיד.',x:'ה-MCA הימני קיבל דם מהצד השני או מהמערכת האחורית.'},
+{b:['VJ','A1'],g:'SCA',q:'תחילת ה-Basilar חסומה. הביאו חמצן לחלק העליון של הצרבלום.',x:'הזרימה הגיעה מלמעלה: Posterior communicating, PCA, ואז חזרה אל ה-Basilar.'}]
+:[...shuf(['LEG','OCC','BRO']).map(g=>({g,show:1})),...shuf(['MOT','LSA','PIC','SCA','ASA','PON','ITL','AIC','WER']).slice(0,4).map(g=>({g}))];
+let m=-1,t=0,clock=0,run=false,P,want=null,wt=0,safe=0,stage=0,bump=0,foes=[];
+const reset=()=>{P={a:'AO',b:null,p:0};want=null;run=false;safe=1.5};
+const pos=o=>{const a=N[o.a];if(!o.b)return a;const b=N[o.b],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return[a[0]+(b[0]-a[0])*o.p/L,a[1]+(b[1]-a[1])*o.p/L]};
+const vec=(a,b)=>[Math.sign(N[b][0]-N[a][0]),Math.sign(N[b][1]-N[a][1])];
+const exit=(n,d)=>ADJ[n].find(([b])=>{const v=vec(n,b);return v[0]==d[0]&&v[1]==d[1]});
+const blocked=(a,b)=>same(Ms[m].b,a,b);
+function next(){m++;if(m>=Ms.length)return finish(true);const M=Ms[m],T=TG[M.g];clock=0;stage=0;reset();
+task(willis?M.q:M.show?`משימה ${m+1} מתוך ${Ms.length}: ${T[0]}. הגיעו דרך **${T[1]}**.`:`משימה ${m+1} מתוך ${Ms.length}: ${T[0]}. באיזה עורק מגיעים?`);
+if(!foes.length||(!willis&&m==3))foes.push({a:pick(['AL','PR']),b:null,p:0,l:null})}
+if(willis){opts(['אין מעקף'],()=>o.act())}
+function arrive(n){if(TG[n]){const T=TG[n],M=Ms[m];if(n==M.g){good(Math.max(20,Math.round(100-clock*3)),willis?M.x:`${T[0]}: מוזן על ידי ${T[1]}.`);return next()}
+clock+=3;S.miss.map=(S.miss.map||0)+1;sfx.bad();say(`לא כאן. הגעתם אל ${T[0]} (${T[1]}). אבדו 3 שניות.`,'bad');if(ADJ[n].length==1){const b=ADJ[n][0][0];P={a:n,b,p:0};return}}
+const d=P.d;let e=want&&wt>0&&exit(n,want);if(!e&&d)e=exit(n,d);if(!e&&ADJ[n].length==2&&P.from)e=ADJ[n].find(x=>x[0]!=P.from);
+if(e&&!blocked(n,e[0]))go(n,e);else{if(e)hitBlock();P={a:n,b:null,p:0}}}
+function hitBlock(){if(t-bump>1){bump=t;sfx.bad();say('חסום. חפשו דרך אחרת דרך המעגל.','bad')}}
+function go(n,e){P={a:n,b:e[0],p:0,d:vec(n,e[0])}}
+const o={get st(){return{P,m,M:Ms[m]}},up(dt){t+=dt;wt-=dt;safe-=dt;for(const k in DIR)if(held[k]){want=DIR[k];wt=.35}
+if(run){clock+=dt;if(stage<1&&clock>10){stage=1;say('10 שניות של איסכמיה: איבוד הכרה.','bad');beep(200,.3)}if(stage<2&&clock>20){stage=2;say('20 שניות: הפעילות החשמלית נעצרה.','bad');beep(140,.4)}
+if(clock>40){const M=Ms[m],T=TG[M.g];return bad(M.no?'החסימה הייתה בתוך ה-MCA, אחרי Circle of Willis, ולכן לא היה מעקף.':`עברו מספר דקות והנזק בלתי הפיך. הדרך אל ${T[0]} היא דרך ${T[1]}.`,willis?'willis':'map',()=>{clock=0;stage=0;reset()})}}
+if(P.b){const L=Math.hypot(N[P.b][0]-N[P.a][0],N[P.b][1]-N[P.a][1]);P.p+=125*dt;if(P.p>=L){const from=P.a,n=P.b;P.from=from;arrive(n);if(!cur||open)return}}
+else if(want&&wt>0){const e=exit(P.a,want);if(e){if(blocked(P.a,e[0]))hitBlock();else{run=true;go(P.a,e)}}}
+const p=pos(P);for(const f of foes){if(!f.b){const c=ADJ[f.a].filter(([b])=>N[b][1]<=247&&!/^[ij]/.test(b)&&b!=f.l&&!blocked(f.a,b));f.b=(c.length?pick(c)[0]:f.l)}
+f.p+=42*dt;const a=N[f.a],b=N[f.b];if(f.p>=Math.hypot(b[0]-a[0],b[1]-a[1])){f.l=f.a;f.a=f.b;f.b=null;f.p=0}
+const q=pos(f);if(safe<0&&Math.hypot(q[0]-p[0],q[1]-p[1])<17)return bad('נתקעתם ב-Embolus: חומר שנוצר במקום אחר, נסחף בזרם וחוסם כלי דם.','stroke',reset)}},
+draw(c){drawMap(c,t,{goal:Ms[m]&&(willis||Ms[m].show)?Ms[m].g:null});const M=Ms[m]||Ms[Ms.length-1];if(M.b){const a=N[M.b[0]],b=N[M.b[1]];spr(c,'clot',(a[0]+b[0])/2,(a[1]+b[1])/2,2.2);txt(c,'חסום',Math.max(24,Math.min(376,(a[0]+b[0])/2)),(a[1]+b[1])/2+22,16,C.gold,'center',C.deep)}
+for(const f of foes){const q=pos(f);spr(c,'clot',q[0],q[1],1.8)}
+const p=pos(P);if(safe<0||(t*10|0)%2||!run)spr(c,'hero',p[0],p[1],2.1);
+if(!P.b)for(const[b]of ADJ[P.a]){const v=vec(P.a,b),q=18+Math.sin(t*6)*2;c.fillStyle=C.mint;c.fillRect(p[0]+v[0]*q-4,p[1]+v[1]*q-4,8,8)}
+c.fillStyle=C.deep;c.fillRect(0,0,W,26);const w=Math.min(1,clock/40);c.fillStyle='#54132a';c.fillRect(8,6,250,14);c.fillStyle=clock>20?C.red:clock>10?C.gold:C.mint;c.fillRect(8,6,250*(1-w),14);c.fillStyle=C.cream;for(const s of[10,20])c.fillRect(8+250*(1-s/40),4,2,18);txt(c,'שעון איסכמיה '+Math.floor(clock),392,13,17,C.cream,'right');
+const v=P.b&&ADJ[P.a].find(x=>x[0]==P.b);if(v)txt(c,VN[v[1]],200,473,15,C.mint,'center','#1d0610e0')},
+key(d){want=DIR[d];wt=.6;if(P.b&&P.d&&want[0]==-P.d[0]&&want[1]==-P.d[1]){const L=Math.hypot(N[P.b][0]-N[P.a][0],N[P.b][1]-N[P.a][1]);P={a:P.b,b:P.a,p:L-P.p,d:want}}},
+tap(x,y){const p=pos(P),a=x-p[0],b=y-p[1];o.key(Math.abs(a)>Math.abs(b)?(a>0?'right':'left'):(b>0?'down':'up'))},
+act(){if(!willis)return;const M=Ms[m];if(M.no){good(100,M.x);next()}else bad('דווקא יש מעקף: החסימה נמצאת לפני המעגל, ולכן ה-communicating arteries יכולים להשלים את הזרימה.','willis',()=>{clock=0;reset()})}};
+next();return o}
+
+/* ---------- מחסום דם-מוח ---------- */
+function Sorter(){
+const rounds=[
+{l:[['ממברנה','דיפוזיה'],['טרנספורטר','מעבר אקטיבי'],['Tight junction','נשאר בדם']],q:'איך כל חומר מגיב ל-BBB? כוונו אותו למסלול הנכון.',i:[['חמצן',0],['CO₂',0],['סטרואיד',0],['אתנול',0],['גלוקוז',1],['גלוקוז',1],['חומצת אמינו',1],['חומצת אמינו',1],['חלבון גדול',2],['תרופה טעונה',2],['נוגדן',2]],w:['מולקולה ליפידית עוברת ישר דרך הממברנה: חמצן, CO₂, סטרואידים, אתנול.','גלוקוז וחומצות אמינו מסוימות נזקקים למעבר אקטיבי עם טרנספורטר.','מולקולות גדולות ותרופות טעונות לא חוצות את ה-tight junctions.'],t:'bbb'},
+{l:[['Pineal gland',''],['Area postrema',''],['Neurohypophysis','']],q:'גל שני: Circumventricular organs. מי אחראי על מה?',i:[['מלטונין',0],['שעון צירקדי',0],['מרכז ההקאה',1],['חומר רעיל בדם',1],['אוקסיטוצין',2],['וזופרסין',2]],w:['ה-Pineal gland מפריש מלטונין ומשפיע על המקצב הצירקדי.','ה-Area postrema הוא "מרכז ההקאה" ומגיב לחומרים רעילים בדם.','ה-Neurohypophysis משחרר אוקסיטוצין ווזופרסין.'],t:'cvo'},
+{l:[['Subfornical organ',''],['OVLT',''],['Median eminence','']],q:'גל שלישי: עוד שלושה איברים עם BBB חלש.',i:[['ויסות נוזלי הגוף',0],['חישה כימית',1],['נוירו-הורמונים',2],['ויסות ההיפופיזה',2]],w:['ה-Subfornical organ מווסת את נוזלי הגוף.','ה-OVLT (Vascular organ of the lamina terminalis) הוא אזור כמוסנסורי.','ה-Median eminence מווסת את ההיפופיזה הקדמית בעזרת נוירו-הורמונים.'],t:'cvo'}];
+let r=0,q=shuf(rounds[0].i),M=null,t=0,n=0,out=[];const X=[67,200,333],total=rounds.reduce((s,x)=>s+x.i.length,0);task(rounds[0].q);
+const spawn=()=>{if(!q.length){r++;if(r>=rounds.length)return finish(true);q=shuf(rounds[r].i);task(rounds[r].q)}const[s,a]=q.pop();M={s,a,l:R()*3|0,y:50}};
+return{get st(){return{M}},up(dt){t+=dt;for(const o of out){o.y+=(o.a==2&&r==0&&o.up?-170:150)*dt;o.life-=dt}out=out.filter(o=>o.life>0);if(!M){spawn();if(!cur)return}
+M.y+=(held.down?380:(r?48:52)+n*1.8)*dt;if(M.y>=318){const m=M;M=null;n++;const D=rounds[r];if(m.l==m.a){good(50,D.w[m.a]);out.push({...m,x:X[m.l],life:.9,up:m.a==2})}else bad(`${m.s}: ${D.w[m.a]}`,D.t)}},
+draw(c){const g=c.createLinearGradient(0,0,0,330);g.addColorStop(0,'#5a0f22');g.addColorStop(1,'#a3203a');c.fillStyle=g;c.fillRect(0,0,W,335);c.globalAlpha=.25;for(let i=0;i<7;i++){const x=((i*97+(still?0:t*22))%460)-30;spr(c,'hero',x,60+i*41%250,2.6)}c.globalAlpha=1;
+c.fillStyle='#1b3f63';c.fillRect(0,335,W,145);c.fillStyle='#2b5b86';for(let i=0;i<90;i++)c.fillRect(i*71%W,385+i*37%95,4,4);
+if(M){c.fillStyle='#ffffff1c';c.fillRect(X[M.l]-62,26,124,309)}
+for(let i=0;i<3;i++){const x=X[i];for(const s of[-1,1]){c.fillStyle='#17806c';c.fillRect(x+(s<0?-64:6),335,58,34);c.fillStyle=C.mint;c.fillRect(x+(s<0?-64:6),335,58,26);c.fillStyle='#17806c';c.fillRect(x+(s<0?-44:26),343,16,9)}
+if(r==0){if(i==1){c.fillStyle=C.gold;c.fillRect(x-14,329,9,46);c.fillRect(x+5,329,9,46)}if(i==2){c.fillStyle=C.dblue;c.fillRect(x-7,331,14,42);c.fillStyle=C.blue;for(let k=0;k<4;k++)c.fillRect(x-7,334+k*10,14,4)}if(i==0){c.fillStyle=C.mint;c.fillRect(x-8,335,16,26)}}
+else{c.fillStyle='#1b3f63';c.fillRect(x-7,335,14,34)}
+c.fillStyle='#e9a35c';c.fillRect(x-60,375,120,8);c.fillRect(x-6,375,12,14);const L=rounds[Math.min(r,2)].l[i];wrapT(c,L[0],x,402,120,19,'#fff');if(L[1])txt(c,L[1],x,424,17,C.gold)}
+const mol=(s,x,y)=>{c.font='700 20px Handjet,Rubik,monospace';const w=Math.max(46,c.measureText(s).width+18);x=Math.max(w/2+4,Math.min(W-w/2-4,x));c.fillStyle=C.ink;c.fillRect(x-w/2-3,y-17,w+6,34);c.fillStyle=C.cream;c.fillRect(x-w/2,y-14,w,28);c.fillStyle='#fff';c.fillRect(x-w/2,y-14,w,4);txt(c,s,x,y+1,20,C.ink)};
+out.forEach(o=>mol(o.s,o.x,o.y));if(M)mol(M.s,X[M.l],M.y);c.fillStyle='#1d0610b0';c.fillRect(0,0,W,24);txt(c,'זרם הדם',392,12,17,C.cream,'right');txt(c,n+' / '+total,8,12,17,C.cream,'left')},
+key(d){if(!M)return;if(d=='left')M.l=Math.max(0,M.l-1);if(d=='right')M.l=Math.min(2,M.l+1);sfx.tick()},tap(x){if(!M)return;const l=Math.min(2,x/W*3|0);if(l==M.l)M.y=Math.max(M.y,270);M.l=l}}}
+
+/* ---------- מיון שבץ ---------- */
+const CASES=[
+['מטופל עם חולשה פתאומית ברגל בלבד. הפנים והידיים תקינים. איזה עורק?','ACA',['MCA','PCA','Basilar'],'אזור הרגל נמצא בצד המדיאלי של ההמיספרה, בשטח של ACA.',[205,82],1,'terr'],
+['מבין הכול, אבל לא מצליח להפיק דיבור. איזה עורק?','MCA',['ACA','PCA','PICA'],'Broca\'s area נמצאת בצד הלטרלי, בשטח של MCA.',[112,185],0,'terr'],
+['איבוד ראייה פתאומי. העיניים עצמן תקינות. איזה עורק?','PCA',['ACA','MCA','SCA'],'קורטקס הראייה הראשוני, באונה האוקסיפיטלית, מוזן על ידי PCA.',[325,185],1,'terr'],
+['כלי דם זעיר ליד ה-Internal capsule נפגע, והנזק התחושתי עצום. מי נפגע?','Lenticulostriate',['Anterior spinal','AICA','Anterior communicating'],'ענפים דקים של MCA. שלוחות תחושתיות רבות עוברות יחד ב-Internal capsule, ולכן כלי קטן גורם לנזק נרחב.',[190,165],0,'perf'],
+['קושי בדיבור שהופיע פתאום, חלף אחרי שעה, והחלמה מלאה. מה זה?','TIA',['AVM','Aneurysm','Intracerebral hemorrhage'],'TIA: חסימה חלקית וזמנית שמתפרקת מעצמה. הסימנים חולפים בתוך 24 שעות.',[140,175],0,'dis'],
+['לחץ דם גבוה כרוני, ופתאום פקע perforating artery בעומק המוח. מה זה?','Intracerebral hemorrhage',['TIA','Embolus','AVM'],'לכלי הדם החודרים יש דופן דקה, ולחץ דם גבוה מגביר את הסיכון שהיא תיקרע.',[215,170],0,'dis'],
+['בהדמיה: "בלון" בדופן העורק, ליד פיצול בחלק הקדמי של Circle of Willis.','Aneurysm',['AVM','Thrombus','TIA'],'מפרצת. היא מזיקה בלחץ על מבנים סמוכים, או בקרע שגורם ל-subarachnoid hemorrhage.',[150,215],1,'dis'],
+['פקעת מולדת של חיבורים ישירים בין עורקים לוורידים, ש"גונבת דם" משכנותיה.','AVM',['Aneurysm','Embolus','TIA'],'Arteriovenous malformation. הטיפול: הוצאה או צריבה של כלי הדם.',[300,140],0,'dis'],
+['קריש שנוצר במקום אחר בגוף, נסחף בזרם ונתקע בעורק במוח. איך הוא נקרא?','Embolus',['Thrombus','Aneurysm','Penumbra'],'Embolus הגיע ממקור אחר. Thrombus נוצר בתוך כלי הדם עצמו.',[170,130],0,'stroke'],
+['קריש שנוצר בתוך העורק החסום עצמו. איך הוא נקרא?','Thrombus',['Embolus','AVM','Infarct'],'Thrombus נוצר במקום. Embolus נסחף ממקום אחר.',[240,125],0,'stroke'],
+['שומע היטב, אבל לא מבין מה אומרים לו. איזה עורק?','MCA',['PCA','ACA','Basilar'],'Wernicke\'s area, הבנת שפה, נמצאת בשטח הלטרלי של MCA.',[255,190],0,'terr']];
+function ER(){const L=shuf(CASES).slice(0,8);let i=-1,g=0,t=0,cells=[],o=[],fl=0,A;
+function next(){i++;if(i>=L.length)return finish(true);const[q,a,w,,p]=L[i];g=0;o=shuf([a,...w]);cells=[];for(let y=p[1]-60;y<p[1]+60;y+=4)for(let x=p[0]-60;x<p[0]+60;x+=4){const X=x&~3,Y=y&~3,d=Math.hypot(x-p[0],y-p[1])/54+Math.sin(x*.21)*.08+Math.sin(y*.26)*.08;if(d<1&&brainPart(X,Y))cells.push([X,Y,Math.max(.02,d+(R()-.5)*.14)])}task(`מקרה ${i+1} מתוך ${L.length}: ${q}`);opts(o,k=>A.ans(k))}
+A={get st(){return{c:L[i],o}},ans(k){if(o[k]===undefined)return;const c=L[i];if(o[k]==c[1]){const s=Math.round((1-g)*100);fl=.5;good(s,`${s}% מה-Penumbra ניצלו. ${c[3]}`);next()}else{g=Math.min(.9,g+.2);const w=o[k];bad(`לא ${w}, אלא ${c[1]}. ${c[3]}`,c[6],next)}},
+up(dt){t+=dt;fl-=dt;g+=dt/28;if(g>=1){const c=L[i];bad(`ה-Penumbra אבדה. התשובה: ${c[1]}. ${c[3]}`,c[6],next)}},
+draw(c){c.fillStyle='#12333a';c.fillRect(0,0,W,H);c.fillStyle='#17424a';for(let y=0;y<H;y+=40)for(let x=(y/40%2)*40;x<W;x+=80)c.fillRect(x,y,40,40);const K=L[Math.min(i,L.length-1)];c.save();c.translate(0,18);c.drawImage(K[5]?BM:BL,0,0);for(const[x,y,d]of cells){c.fillStyle=d<g?C.ink:(x+y)/4%2?C.gold:'#e89a45';c.fillRect(x,y,4,4)}c.restore();
+txt(c,K[5]?'מבט מדיאלי':'מבט לטרלי',392,18,18,C.cream,'right');txt(c,'צד קדמי',8,18,18,C.cream,'left');
+c.fillStyle=C.deep;c.fillRect(0,372,W,108);c.strokeStyle=C.mint;c.lineWidth=2;c.beginPath();for(let x=0;x<W;x+=2){const u=((x-t*90)%100+100)%100,a=(1-g)*24,y=398-(u>40&&u<46?a:u>=46&&u<52?-a*.6:u>65&&u<78?a*.25:0);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+c.fillStyle='#54132a';c.fillRect(12,438,376,14);c.fillStyle=C.gold;c.fillRect(12,438,376*(1-g),14);txt(c,`Penumbra ${Math.round((1-g)*100)}%`,12,464,18,C.gold,'left');txt(c,'לב הפגיעה בכהה',388,464,18,C.cream,'right');if(fl>0&&!still){c.fillStyle='#4fe3c133';c.fillRect(0,0,W,H)}},
+key(){},tap(){}};next();return A}
+
+/* ---------- נחש הוורידים ---------- */
+function Snake(){const V=['Superior sagittal sinus','Confluence','Transverse sinus','Sigmoid sinus','Internal jugular vein'],VX=['Straight sinus','Basilar artery','Cavernous sinus','Inferior sagittal','Middle cerebral artery'],G=20,GW=20,GH=22;
+const WS=[['CO₂','פחמן דו-חמצני'],['NH₃','אמוניה'],['Lac','לקטט']],SU=[['O₂','חמצן'],['Glc','גלוקוז']];let sec=0,got=0,b,d,q,acc=0,t=0,items=[],gates=null,moving=false,grow=0;
+const spawnPos=()=>{let p;do p=[1+(R()*(GW-2)|0),2+(R()*(GH-3)|0)];while(b.some(s=>Math.abs(s[0]-p[0])+Math.abs(s[1]-p[1])<3)||items.some(s=>Math.abs(s.p[0]-p[0])+Math.abs(s.p[1]-p[1])<2));return p};
+const reset=()=>{b=[[10,12],[9,12],[8,12],[7,12]];d=[1,0];q=[];moving=false;grow=0};
+const add=(w)=>items.push({w,k:pick(w?WS:SU),p:spawnPos()});
+function setup(){got=0;gates=null;items=[];reset();add(1);add(1);for(let i=0;i<1+Math.min(sec,2);i++)add(0);msg()}
+const msg=()=>task(gates?`השער נפתח. מ-${V[sec]} הדם ממשיך אל?`:`אתם ב-${V[sec]}. אספו פסולת: ${got} מתוך 3.`);
+setup();const A={get st(){return{b,d,items,gates,sec}},up(dt){t+=dt;if(!moving)return;acc+=dt;const st=1/(6+sec*.6);if(acc<st)return;acc-=st;if(q.length)d=q.shift();const h=[(b[0][0]+d[0]+GW)%GW,(b[0][1]+d[1]+GH)%GH];
+if(b.slice(0,-1).some(s=>s[0]==h[0]&&s[1]==h[1]))return bad('הנחש התנגש בעצמו. לפחות במוח עצמו חסימות ורידיות נדירות יותר מחסימות עורקיות.',null,reset);
+b.unshift(h);if(grow)grow--;else b.pop();
+if(gates){const g=gates.find(g=>h[0]>=g.x&&h[0]<g.x+7&&h[1]>=g.y&&h[1]<g.y+2);if(g){if(g.ok){sec++;good(80,`${V[sec-1]} מתנקז אל ${V[sec]}.`);if(sec==4)return finish(true);setup()}else{const s=sec;bad(`לא ${g.s}. אחרי ${V[s]} מגיע ${V[s+1]}.`,'vein',setup)}}return}
+const k=items.findIndex(i=>i.p[0]==h[0]&&i.p[1]==h[1]);if(k<0)return;const it=items.splice(k,1)[0];if(it.w){got++;grow+=2;good(20,`${it.k[1]}: פסולת שהדם מפנה מהמוח.`);if(got==3){items=[];const ok={s:V[sec+1],ok:1},no={s:VX[sec]};const y=b[0][1]>11?3:17;gates=shuf([ok,no]).map((g,i)=>({...g,x:i?12:1,y}))}else add(1);msg()}else{add(0);bad(`${it.k[1]} הוא אספקה שהדם מביא למוח, לא פסולת. מוציאים פחמן דו-חמצני, אמוניה ולקטט.`,'blood',reset)}},
+draw(c){c.fillStyle='#0f1c4a';c.fillRect(0,0,W,H);c.fillStyle='#142561';for(let y=0;y<GH;y++)for(let x=y%2;x<GW;x+=2)c.fillRect(x*G,30+y*G,G,G);c.fillStyle='#d9b38a';c.fillRect(0,0,W,30);c.fillRect(0,470,W,10);c.fillStyle='#a87d5c';c.fillRect(0,26,W,4);txt(c,V[sec],200,14,21,C.ink);
+const T=30;for(const i of items){const x=i.p[0]*G+10,y=i.p[1]*G+T+10;c.fillStyle=C.ink;c.fillRect(x-17,y-12,34,24);c.fillStyle=C.cream;c.fillRect(x-15,y-10,30,20);txt(c,i.k[0],x,y+1,19,C.ink)}
+if(gates)for(const g of gates){const x=g.x*G,y=g.y*G+T;c.fillStyle=(t*4|0)%2?C.mint:'#2fae94';c.fillRect(x-3,y-3,7*G+6,46);c.fillStyle=C.dblue;c.fillRect(x,y,7*G,40);wrapT(c,g.s,x+70,y+(g.s.length>17?11:20),134,18,'#fff')}
+b.forEach((s,i)=>{const x=s[0]*G,y=s[1]*G+T;c.fillStyle=C.dblue;c.fillRect(x,y,G,G);c.fillStyle=i?C.blue:'#9dbcff';c.fillRect(x+2,y+2,16,16);if(!i){c.fillStyle='#fff';c.fillRect(x+4,y+5,5,6);c.fillRect(x+11,y+5,5,6);c.fillStyle=C.ink;c.fillRect(x+6+d[0],y+7+d[1],2,3);c.fillRect(x+13+d[0],y+7+d[1],2,3)}});
+if(!moving)txt(c,'לחצו על כיוון כדי לזוז',200,330,22,C.cream,'center',C.deep)},
+key(k){const n=DIR[k],l=q.length?q[q.length-1]:d;if(!moving){if(n[0]==-d[0]&&n[1]==0)return;moving=true;acc=0}if(n[0]==-l[0]&&n[1]==-l[1]||n[0]==l[0]&&n[1]==l[1])return;if(q.length<2)q.push(n)},
+tap(x,y){const h=b[0],a=x-h[0]*G-10,e=y-h[1]*G-T-10;A.key(d[0]?(moving||Math.abs(e)>Math.abs(a)?(e>0?'down':'up'):'right'):(a>0?'right':'left'))}};return A}
+
+/* ---------- פלישת הקרישים ---------- */
+const QS=[
+['מה קורה אחרי 10 שניות של איסכמיה?','איבוד הכרה',['נזק בלתי הפיך','עצירה חשמלית','דלקת'],'10 שניות: איבוד הכרה. 20 שניות: הפעילות החשמלית נפסקת. מספר דקות: נזק בלתי הפיך.','blood'],
+['מה קורה אחרי 20 שניות של איסכמיה?','הפעילות החשמלית נפסקת',['איבוד הכרה','מוות תאי מלא','דימום'],'20 שניות: הפסקת הפעילות החשמלית.','blood'],
+['איזה חלק מאספקת הדם של הגוף מקבל המוח?','15–20%',['2%','5%','40–50%'],'2% הוא המשקל. אספקת הדם היא 15–20%.','blood'],
+['היכן נימי הדם צפופים יותר?','חומר אפור',['חומר לבן','Corpus callosum','שווה בשניהם'],'החומר האפור צפוף יותר בנימי דם מהחומר הלבן.','blood'],
+['איזה עורק הוא מקור המערכת הקדמית?','Internal carotid',['Vertebral','Basilar','External carotid'],'קדמית: Internal carotid. אחורית: Vertebral.','map'],
+['לאיזה עורק מתאחדים שני ה-Vertebral?','Basilar',['PCA','ICA','PICA'],'שני עורקי ה-Vertebral יוצרים יחד את ה-Basilar.','map'],
+['איזה עורק יוצא מה-Vertebral ולא מה-Basilar?','PICA',['AICA','SCA','PCA'],'PICA יוצא מה-Vertebral. AICA, SCA ו-PCA יוצאים מה-Basilar.','map'],
+['מי מהבאים לא מזין את הצרבלום?','MCA',['SCA','AICA','PICA'],'את הצרבלום מזינים SCA, AICA ו-PICA.','map'],
+['איזה עורק הוא ענף של Internal carotid?','Anterior choroidal',['AICA','SCA','PICA'],'ענפי ICA: MCA, ACA, Posterior communicating, Anterior choroidal.','map'],
+['איזה עורק מזין את אזור הרגל בקורטקס?','ACA',['MCA','PCA','SCA'],'הרגל נמצאת בצד המדיאלי, בשטח של ACA.','terr'],
+['איזה עורק מזין את Broca ואת Wernicke?','MCA',['ACA','PCA','AICA'],'אזורי השפה נמצאים בצד הלטרלי, בשטח של MCA.','terr'],
+['איזה עורק מזין את קורטקס הראייה?','PCA',['ACA','MCA','PICA'],'האונה האוקסיפיטלית היא בשטח של PCA.','terr'],
+['מה מצטרף לאספקת חוט השדרה מתחת לצוואר?','Radicular arteries',['Lenticulostriate','Basilar','AICA'],'עורקי השדרה מספיקים עד הצוואר. משם מצטרפים radicular arteries.','map'],
+['מאיזה עורק יוצאים ה-Lenticulostriate arteries?','MCA',['PCA','Basilar','PICA'],'הם ענפים חודרים של MCA אל מבנים עמוקים.','perf'],
+['היכן עוברות השלוחות מהתלמוס אל ה-postcentral gyrus?','Internal capsule',['Corpus callosum','Insula','Pons'],'לכן פגיעה קטנה ב-Internal capsule שקולה לנזק קורטיקלי נרחב.','perf'],
+['מה בודקים ב-Wada test?','שפה וזיכרון',['ראייה','שיווי משקל','לחץ דם'],'מרדימים המיספרה אחת דרך ה-Internal carotid ובודקים שפה וזיכרון.','wada'],
+['לאיזה עורק מזריקים ב-Wada test?','Internal carotid',['Vertebral','Basilar','PICA'],'sodium amobarbital מוזרק ל-Internal carotid, המיספרה אחת בכל פעם.','wada'],
+['איזה עורק מחבר בין שני ה-ACA?','Anterior communicating',['Posterior communicating','Basilar','PICA'],'Anterior communicating סוגר את המעגל מקדימה.','willis'],
+['מה מניע זרימה משלימה ב-Circle of Willis?','הפרש לחצים',['הורמונים','BBB','כוח הכבידה'],'סתימה יוצרת הפרש לחצים, והדם זורם משאר העורקים.','willis'],
+['קריש שנוצר בתוך כלי הדם עצמו','Thrombus',['Embolus','Aneurysm','AVM'],'Thrombus נוצר במקום. Embolus נסחף ממקום אחר.','stroke'],
+['האזור סביב לב הפגיעה, שעוד יכול להתאושש','Penumbra',['Infarct','Nidus','Insula'],'הצלת ה-Penumbra אפשרית אפילו בטווח של ימים.','stroke'],
+['איזה נזק של שבץ מופיע רק אחרי ימים?','תהליכים דלקתיים',['דפולריזציה','שחרור רעיל','איבוד הכרה'],'דפולריזציה ושחרור רעיל של נוירוטרנסמיטורים קורים בדקות עד שעות.','stroke'],
+['מהו גורם הסיכון המוביל לשבץ?','לחץ דם גבוה',['עישון','אלכוהול','כולסטרול'],'לחץ דם סיסטולי גבוה: 57% מהנטל.','stroke'],
+['תוך כמה זמן חולף TIA?','עד 24 שעות',['עד שבוע','עד חודש','לא חולף'],'דקות עד 24 שעות, ובדרך כלל החלמה מלאה.','dis'],
+['פגם מולד של חיבור בין עורקים לוורידים','AVM',['Aneurysm','TIA','Embolus'],'Arteriovenous malformation.','dis'],
+['איזה דימום נגרם מקרע של Aneurysm?','Subarachnoid',['Epidural','Subdural','ורידי'],'קרע במפרצת גורם ל-subarachnoid hemorrhage.','dis'],
+['מה אוטם את הרווח בין תאי האנדותל במוח?','Tight junctions',['Pinocytosis','Tanycytes','Pericytes'],'שורות של tight junctions יוצרות מחסום פיזי והתנגדות חשמלית גבוהה.','bbb'],
+['אילו תאי גליה מקיפים את הנימים ב-BBB?','אסטרוציטים',['מיקרוגליה','תאי שוואן','תאי אפנדימה'],'רגליות של אסטרוציטים עוטפות את הנימים.','bbb'],
+['מי חוצה את ה-BBB בלי עזרה?','סטרואידים',['גלוקוז','חלבון גדול','חומצות אמינו'],'חומרים ליפידיים עוברים ישירות. גלוקוז וחומצות אמינו צריכים טרנספורטר.','bbb'],
+['באיזה איבר נמצא "מרכז ההקאה"?','Area postrema',['Pineal gland','OVLT','Median eminence'],'ה-Area postrema מגיב לחומרים רעילים בדם.','cvo'],
+['אילו תאים מבודדים את ה-Circumventricular organs?','Tanycytes',['Astrocytes','Neurons','Microglia'],'תאי אפנדימה מיוחדים, tanycytes.','cvo'],
+['איפה נוצרים הסינוסים הוורידיים?','בין שכבות ה-dura',['בתוך ה-pia','בחדרים','בחומר הלבן'],'בין השכבה ה-periosteal לשכבה ה-meningeal.','vein'],
+['לאן מתנקז בסוף הדם הוורידי מהמוח?','Internal jugular',['Internal carotid','Basilar','Vertebral'],'הסינוסים מתנקזים ל-Internal jugular vein.','vein'],
+['למה נזק ורידי נדיר יותר?','הרבה anastomoses',['דופן עבה','אין ורידים','לחץ גבוה'],'ריבוי חיבורים בין-ורידיים מאפשר לדם לעקוף חסימות.','vein'],
+['באיזה מקום שבץ בין גורמי המוות בעולם?','שני',['ראשון','חמישי','עשירי'],'שבץ הוא גורם המוות השני בעולם, עם כ-7 מיליון מקרי מוות בשנה.','stroke'],
+['כמה אנשים יעברו שבץ במהלך חייהם?','1 מתוך 4',['1 מתוך 10','1 מתוך 50','1 מתוך 100'],'אחד מכל ארבעה. 53% מהמקרים מתחת לגיל 70.','stroke'],
+['במה מתמקד הטיפול בשבץ איסכמי?','החזרת זרימת הדם',['הגברת הדלקת','חסימת עורקים','פתיחת ה-BBB'],'מחזירים את זרימת הדם ומונעים את התהליכים ההרסניים שהאיסכמיה מפעילה.','stroke'],
+['כלי דם קטן נפגע. מה קובע אם הנזק יהיה נרחב?','מיקום קריטי',['צבע הדם','כמות הוורידים','צד הגוף'],'בדרך כלל יש קשר בין גודל הכלי לגודל ה-infarct, אבל כלי קטן במקום קריטי גורם לנזק נרחב.','perf'],
+['מה עושים לפעמים כדי לתקן מפרצת?','ניתוח',['Wada test','קרינה לצוואר','כלום, היא חולפת'],'לעתים ניתן לתקן Aneurysm בניתוח.','dis'],
+['איך מטפלים ב-AVM?','הוצאה או צריבה',['Wada test','המתנה של 24 שעות','הזרקת גלוקוז'],'מוציאים או צורבים את כלי הדם הלא תקינים.','dis'],
+['איזה חלבון שייך ל-tight junction?','Occludin',['Oxytocin','Melatonin','Vasopressin'],'Occludin ו-Claudin מחברים תאי אנדותל סמוכים. השאר הם הורמונים.','bbb'],
+['מה מהבאים פוגע בתפקוד ה-BBB?','קרינה',['שינה','חמצן','סטרואידים'],'גורמים מהמצגת: לחץ דם גבוה, ריכוז חריג של חומר בדם, קרינה, זיהום, טראומה, איסכמיה, דלקת, לחץ וגידולים.','bbb'],
+['איזה מחסום קיים בנוסף ל-BBB?','Blood-CSF barrier',['Falx cerebri','Internal capsule','Corpus callosum'],'שלושת המחסומים: BBB, arachnoid barrier layer ו-blood-CSF barrier.','bbb'],
+['אילו תאים חודרים למוח כשה-BBB נפגע בשבץ? (העשרה)','תאי חיסון',['נוירונים','תאי שריר','תאי עור'],'נויטרופילים, מקרופאגים ותאי T חודרים דרך ה-BBB הפגוע.','stroke'],
+['על שם מי קרוי המעגל העורקי בבסיס המוח?','Thomas Willis',['Broca','Wernicke','Galen'],'Thomas Willis (1621–1675), ממייסדי מדעי המוח הקליניים.','willis'],
+['מהו שמו השני של Great cerebral vein?','Vein of Galen',['Vein of Labbé','Vein of Trolard','Vein of Rosenthal'],'Galen: Great cerebral vein. Labbé: Inferior anastomotic. Trolard: Superior anastomotic. Rosenthal: Basal vein.','vein']];
+function Boss(){const pool=QS.map(q=>[R()+Math.min(2,(S.miss[q[4]]||0)*.35),q]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),NEED=9;let hit=0,Q,F=[],y0,ph=0,t=0,x=200,tx=null,sh=[],es=[],cd=0,ec=2,boom=[];const stars=[...Array(50)].map(()=>[R()*W,R()*H,1+R()*3]);
+function next(){if(!pool.length)pool.push(...shuf(QS));Q=pool.shift();y0=80;sh=[];es=[];ec=2.2;F=shuf([Q[1],...Q[2]]).map((s,i)=>({s,ok:s==Q[1],bx:[84,244,160,316][i],by:i<2?0:92}));task(Q[0])}
+/* טעות בשלב הסיום: אותה שאלה נשארת, והתשובה נחשפת רק כשנגמרו הלבבות */
+const again=()=>{y0=80;sh=[];es=[];ec=2.2;tx=null},full=()=>`${Q[0]} **${Q[1]}**. ${Q[3]}`;
+const miss=(s,topic,rev)=>bad(lives>1?s+' השאלה נשארת, נסו שוב.':`${s} ${full()}`,topic,again,rev);
+const fx=f=>[f.bx+Math.sin(ph)*22,y0+f.by];next();
+const A={get st(){return{F,x,y0,fx,es}},up(dt){t+=dt;ph+=dt*(.8+hit*.05);y0+=(5.5+hit*.7)*dt;cd-=dt;ec-=dt;const mv=230*dt;if(held.left)x-=mv;if(held.right)x+=mv;if(tx!=null){const g=tx-x;x+=Math.sign(g)*Math.min(Math.abs(g),mv*1.5);if(Math.abs(g)<3){tx=null;A.act()}}x=Math.max(16,Math.min(384,x));if(held.act)A.act();
+sh.forEach(s=>s.y-=430*dt);es.forEach(s=>s.y+=(120+hit*7)*dt);boom=boom.filter(b=>(b.l-=dt)>0);
+if(ec<0){const f=pick(F),p=fx(f);es.push({x:p[0],y:p[1]+20});ec=1.9-hit*.08}
+for(const s of sh)for(const f of F){const p=fx(f);if(Math.abs(s.x-p[0])<27&&Math.abs(s.y-p[1])<18){boom.push({x:p[0],y:p[1],l:.35});if(f.ok){hit++;good(100,Q[3]);if(hit>=NEED)return finish(true);return next()}F=F.filter(z=>z!=f);return miss(`${f.s}? לא נכון.`,Q[4],full())}}
+sh=sh.filter(s=>s.y>0);for(const s of es)if(Math.abs(s.x-x)<14&&Math.abs(s.y-440)<13){return miss('נפגעתם מירייה.',null,'')}es=es.filter(s=>s.y<H);
+if(y0+92>395)miss('הקרישים הגיעו לתחתית.',Q[4],full())},
+draw(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0a2e');g.addColorStop(1,'#6d1c36');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#ef3e5580';for(const s of stars)c.fillRect(s[0],(s[1]+(still?0:t*20*s[2]))%H,s[2]+1,s[2]+1);
+for(const f of F){const p=fx(f);spr(c,'clot',p[0],p[1],3);wrapT(c,f.s,p[0],p[1]+28,122,18,'#fff')}
+c.fillStyle=C.mint;sh.forEach(s=>c.fillRect(s.x-2,s.y-8,4,14));c.fillStyle='#d79af0';es.forEach(s=>c.fillRect(s.x-3,s.y-6,6,12));boom.forEach(b=>{c.fillStyle=C.gold;for(let i=0;i<10;i++){const r=(.35-b.l)*130;c.fillRect(b.x+Math.cos(i*.63)*r-3,b.y+Math.sin(i*.63)*r-3,6,6)}});
+spr(c,'ship',x,442,3);c.fillStyle='#1d0610c0';c.fillRect(0,0,W,24);for(let i=0;i<NEED;i++){c.fillStyle=i<hit?C.mint:'#6d1c36';c.fillRect(10+i*20,7,15,11)}txt(c,'תשובות נכונות',392,13,17,C.cream,'right')},
+key(){tx=null},tap(px){tx=px},act(){if(cd>0||sh.length>1)return;cd=.35;sh.push({x,y:420});sfx.shot()}};return A}
+
+const MAKE=[()=>Maze(false),()=>Maze(true),Sorter,ER,Snake,Boss];
+
+/* ---------- קלט ---------- */
+const KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',Space:'act'};
+const press=k=>{if(!cur||open)return;held[k]=1;if(k=='act')cur.act&&cur.act();else cur.key(k)};
+addEventListener('keydown',e=>{if(e.code=='Escape'&&open&&!cur)return;if(e.code=='Escape'){pauseG();return}if(!cur||open)return;const k=KEY[e.code];if(k){e.preventDefault();if(!e.repeat)press(k)}else if(/^Digit[1-4]$/.test(e.code)&&cur.ans)cur.ans(+e.code[5]-1)});
+addEventListener('keyup',e=>{const k=KEY[e.code];if(k){delete held[k];if(cur&&!open)e.preventDefault()}});addEventListener('blur',()=>held={});
+let pd=null;cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();pd=[e.clientX,e.clientY,(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]});
+addEventListener('pointerup',e=>{if(!pd)return;const p=pd,a=e.clientX-p[0],b=e.clientY-p[1];pd=null;if(!cur||open)return;if(Math.hypot(a,b)>24&&idx!=5)cur.key(Math.abs(a)>Math.abs(b)?(a>0?'right':'left'):(b>0?'down':'up'));else cur.tap(p[2],p[3])});
+for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.d;b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});for(const v of['pointerup','pointercancel','pointerleave'])b.addEventListener(v,()=>delete held[k]);b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('pause').onclick=pauseG;$('play').onclick=()=>{let i=STG.findIndex((s,i)=>!S.done[i]);brief(i<0?0:i)};$('book').onclick=notebook;
+const sl=()=>$('snd1').textContent='צליל: '+(S.mute?'כבוי':'פועל');$('snd1').onclick=()=>{S.mute=!S.mute;save();sl();sfx.tick()};sl();
+
+/* ---------- מסך הבית ---------- */
+function drawStages(){const u=$('stages');u.innerHTML=STG.map((s,i)=>`<li><button data-i="${i}"><canvas width="104" height="104"></canvas><b>${i+1}. ${s.n}</b><span>${rich(s.d)}</span><em>${S.done[i]?'♥'.repeat(S.done[i])+' שיא '+S.best[i]:'עוד לא שוחק'}</em></button></li>`).join('');u.querySelectorAll('button').forEach(b=>{b.onclick=()=>brief(+b.dataset.i);const c=b.querySelector('canvas').getContext('2d');c.fillStyle=C.wine;c.fillRect(0,0,104,104);spr(c,STG[b.dataset.i].i,52,52,7)});$('play').textContent=Object.keys(S.done).length&&STG.some((s,i)=>!S.done[i])?'המשך משחק':'התחל משחק'}
+const hc=$('hero').getContext('2d');const TREE=[[[235,335],[225,262],[165,225],[120,190],[75,160]],[[165,225],[150,165],[130,95]],[[165,225],[215,190],[225,110],[205,70]],[[215,190],[280,165],[330,150]],[[215,205],[275,215],[320,205]],[[150,165],[95,120]]];
+function hero(t){const c=hc;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,320);c.save();c.translate(0,-30);c.drawImage(BL,0,0);c.lineJoin='miter';for(const[w,s]of[[9,C.dred],[5,C.red]]){c.lineWidth=w;c.strokeStyle=s;for(const l of TREE){c.beginPath();l.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}}
+TREE.forEach((l,j)=>{const n=l.length-1;for(let k=0;k<3;k++){const u=((still?.4:t*.22)+k/3+j*.13)%1*n,i=u|0,f=u-i;c.fillStyle='#ffc4bd';c.fillRect(l[i][0]+(l[i+1][0]-l[i][0])*f-3,l[i][1]+(l[i+1][1]-l[i][1])*f-3,6,6)}});c.restore();const b=still?0:Math.round(Math.sin(t*3)*3);spr(c,'hero',85,262+b,7);spr(c,'clot',345,60-b,5)}
+
+let last=0;function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;if(!$('home').hidden)hero(ms/1000);else{if(cur&&!open)cur.up(dt);ctx.setTransform(scale,0,0,scale,0,0);if(cur){shake-=dt;if(shake>0)ctx.translate((R()-.5)*8,(R()-.5)*8);cur.draw(ctx)}else if(!open||!$('dlg').hidden)drawMap(ctx,ms/1000)}requestAnimationFrame(loop)}
+drawStages();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
